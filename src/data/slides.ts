@@ -757,12 +757,12 @@ print(x - y)   # 7   → subtract
 print(x * y)   # 30  → multiply
 
 # --- Division: 3 different ways ---
-total  = 17    # items to share
-people = 5     # number of people
+a = 17
+b = 5
 
-print(total / people)    # 3.4  → exact decimal share
-print(total // people)   # 3    → whole number only (drops .4)
-print(total % people)    # 2    → remainder left over
+print(a / b)    # 3.4  → exact decimal share
+print(a // b)   # 3    → whole number only (drops .4)
+print(a % b)    # 2    → remainder left over
 
 # --- Power ---
 print(2 ** 4)   # 16  → 2 × 2 × 2 × 2`,
