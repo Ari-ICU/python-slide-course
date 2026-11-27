@@ -525,7 +525,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                           disabled={isDone || wasTriedWrong}
                           onClick={() => handleSelectOption(safeIdx, optIdx)}
                           className={cn(
-                            "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-xs sm:text-[13px] transition-all",
+                            "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-[13px] sm:text-sm transition-all",
                             buttonClass
                           )}
                         >

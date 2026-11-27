@@ -101,15 +101,15 @@ function SceneFrame({
         <div className="space-y-2.5 lg:col-span-5">
           {details}
           <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] px-3.5 py-2.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
               Plain-English Logic
             </div>
-            <div className="mt-1 text-xs sm:text-[13px] leading-relaxed text-foreground">
+            <div className="mt-1 text-[13px] sm:text-sm leading-relaxed text-foreground/90">
               {ruleText}
             </div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-emerald-300">
-            <div className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-xl border border-border/80 bg-slate-950 px-3.5 py-2.5 font-mono text-[13px] text-emerald-300">
+            <div className="text-[11px] font-sans font-bold uppercase tracking-wider text-slate-400">
               Live Values Preview
             </div>
             <div className="mt-1 whitespace-pre-wrap leading-5">{previewCode}</div>
@@ -2315,13 +2315,13 @@ export function RealCaseSlide({
       {compact && (title || description) && (
         <div className="rounded-xl border border-sky-500/30 bg-sky-500/[0.06] px-4 py-2.5 dark:bg-sky-950/25">
           {title && (
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <div className="flex items-center gap-2 text-[15px] font-bold text-foreground">
               <Sparkles className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
               <span>{title}</span>
             </div>
           )}
           {description && (
-            <p className="mt-1 text-[13px] leading-relaxed text-foreground/85">
+            <p className="mt-1 text-sm leading-relaxed text-foreground/85">
               <RichText text={description} />
             </p>
           )}
