@@ -716,10 +716,6 @@ print(f"Student: {name} | Age: {age} | GPA: {gpa:.2f}")`,
     badge: "Module 02 • Part 1 of 5",
     title: "Math Operators (+ - * / // % **)",
     lead: "Python works like a smart calculator. Pay special attention to the three division-related operators: `/`, `//`, and `%`.",
-    realCase: {
-      title: "Real-World Case: Sharing Snacks Fairly & Checking Leftovers",
-      text: "Suppose you share a batch of cookies fairly among students. Depending on your goal, Python gives you 3 division tools: exact split with decimals (/), whole cookies only (//), and leftover cookies in the jar (%).",
-    },
     cards: [
       {
         pill: "+   -   *",
