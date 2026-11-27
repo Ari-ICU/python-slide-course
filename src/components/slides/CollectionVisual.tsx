@@ -54,7 +54,7 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
                 <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-300">
                   index {item.pos}
                 </span>
-                <span className="my-2 font-mono text-sm font-bold text-foreground">
+                <span className="my-2 font-mono text-[15px] font-bold text-foreground">
                   {item.value}
                 </span>
                 <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-700 dark:text-amber-300">
@@ -65,7 +65,7 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
           })}
         </div>
 
-        <p className="text-xs text-muted-foreground">{visual.caption}</p>
+        <p className="text-[13px] leading-relaxed text-foreground/80">{visual.caption}</p>
       </Card>
     );
   }
@@ -121,7 +121,7 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground">{visual.caption}</p>
+      <p className="text-[13px] leading-relaxed text-foreground/80">{visual.caption}</p>
     </Card>
   );
 }

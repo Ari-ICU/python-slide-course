@@ -58,31 +58,31 @@ export function ModuleIntroSlide({
     <div className="flex flex-col gap-4">
       {/* Module Goal & Why It Matters */}
       <div className="grid gap-3 md:grid-cols-2">
-        <Card className="gap-1 border-blue-500/25 bg-blue-500/[0.05] px-4 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-            <Compass className="size-3.5 shrink-0" />
+        <Card className="gap-1.5 border-blue-500/30 bg-blue-500/[0.06] px-4 py-3.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+            <Compass className="size-4 shrink-0" />
             Module Goal
           </div>
-          <p className="text-[13px] leading-relaxed text-foreground">
+          <p className="text-sm sm:text-[14.5px] leading-relaxed text-foreground/90">
             <RichText text={intro.goal} />
           </p>
         </Card>
 
-        <Card className="gap-1 border-emerald-500/25 bg-emerald-500/[0.05] px-4 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-            <Sparkles className="size-3.5 shrink-0" />
+        <Card className="gap-1.5 border-emerald-500/30 bg-emerald-500/[0.06] px-4 py-3.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+            <Sparkles className="size-4 shrink-0" />
             Why It Matters
           </div>
-          <p className="text-[13px] leading-relaxed text-foreground">
+          <p className="text-sm sm:text-[14.5px] leading-relaxed text-foreground/90">
             <RichText text={intro.whyItMatters} />
           </p>
         </Card>
       </div>
 
       {/* Key Definitions Grid */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          <BookMarked className="size-3.5 text-primary" />
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-foreground/75">
+          <BookMarked className="size-4 text-primary" />
           Key Definitions to Know First
         </div>
 
@@ -92,16 +92,16 @@ export function ModuleIntroSlide({
             return (
               <Card
                 key={def.term}
-                className={cn("gap-1.5 px-4 py-3", st.border, st.bg)}
+                className={cn("gap-2 px-4 py-3.5", st.border, st.bg)}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-foreground">
+                  <span className="text-[15px] font-bold text-foreground">
                     {def.term}
                   </span>
                   {def.badge && (
                     <span
                       className={cn(
-                        "shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold",
+                        "shrink-0 rounded-md px-2.5 py-0.5 font-mono text-xs font-bold",
                         st.pill
                       )}
                     >
@@ -109,11 +109,11 @@ export function ModuleIntroSlide({
                     </span>
                   )}
                 </div>
-                <p className="text-[13px] leading-relaxed text-foreground/85">
+                <p className="text-sm leading-relaxed text-foreground/85">
                   <RichText text={def.meaning} />
                 </p>
                 {def.exampleHint && (
-                  <div className={cn("text-xs font-medium", st.hint)}>
+                  <div className={cn("text-xs sm:text-[13px] font-semibold", st.hint)}>
                     <RichText text={def.exampleHint} />
                   </div>
                 )}
@@ -124,16 +124,16 @@ export function ModuleIntroSlide({
       </div>
 
       {/* Module Lesson Roadmap + Continue CTA */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/35 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/45 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-foreground/70">
             Inside this module:
           </span>
           {intro.lessons.map((lesson) => (
             <Badge
               key={lesson.part}
               variant="secondary"
-              className="gap-1 font-normal text-[11px]"
+              className="gap-1.5 px-2.5 py-1 font-medium text-xs"
             >
               <span className="font-mono font-bold text-primary">
                 {lesson.part}

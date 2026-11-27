@@ -90,24 +90,24 @@ export function IdeVisualBreakdown() {
     <div className="flex flex-col gap-4">
       {/* Notepad vs IDE Quick Comparison */}
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <Card className="flex-row items-start gap-3 border-border/80 bg-muted/35 p-3">
+        <Card className="flex-row items-start gap-3 border-border/80 bg-muted/40 p-3.5">
           <XCircle className="mt-0.5 size-4 shrink-0 text-rose-500" />
-          <div className="text-xs leading-relaxed">
-            <span className="font-semibold text-foreground">
+          <div className="text-[13px] leading-relaxed">
+            <span className="font-bold text-foreground">
               Plain Notepad:
             </span>{" "}
-            <span className="text-muted-foreground">
+            <span className="text-foreground/80">
               Just plain black-and-white text — no color clues, no Run button, and no bug helpers.
             </span>
           </div>
         </Card>
-        <Card className="flex-row items-start gap-3 border-emerald-500/30 bg-emerald-500/8 p-3">
+        <Card className="flex-row items-start gap-3 border-emerald-500/35 bg-emerald-500/10 p-3.5">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <div className="text-xs leading-relaxed">
-            <span className="font-semibold text-foreground">
+          <div className="text-[13px] leading-relaxed">
+            <span className="font-bold text-foreground">
               An IDE (Coding Studio):
             </span>{" "}
-            <span className="text-muted-foreground">
+            <span className="text-foreground/80">
               Combines <strong>Files + Smart Editor + Terminal + Debugger</strong> together in one window.
             </span>
           </div>
@@ -142,15 +142,15 @@ export function IdeVisualBreakdown() {
                     >
                       {zone.num}
                     </span>
-                    <span className="text-sm font-semibold text-foreground">
+                    <span className="text-[14.5px] font-bold text-foreground">
                       {zone.title}
                     </span>
                   </div>
-                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+                  <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground/75">
                     {zone.badge}
                   </span>
                 </div>
-                <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
+                <p className="pl-7 text-[13px] leading-relaxed text-foreground/80">
                   {zone.explain}
                 </p>
               </button>

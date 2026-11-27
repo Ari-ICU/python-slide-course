@@ -133,7 +133,7 @@ export function CodePlayground({
             <span className="size-2.5 rounded-full bg-amber-400/80" />
             <span className="size-2.5 rounded-full bg-emerald-400/80" />
           </div>
-          <span className="truncate text-xs font-semibold text-foreground/85">
+          <span className="truncate text-[13px] font-semibold text-foreground/90">
             {title}
           </span>
           <Badge variant="secondary" className="hidden sm:inline-flex text-[10px] font-mono">
@@ -219,7 +219,7 @@ export function CodePlayground({
           <pre
             ref={preRef}
             aria-hidden="true"
-            className="pointer-events-none h-full w-full overflow-hidden py-3.5 px-4 font-mono text-[13px] sm:text-[13.5px] leading-6 whitespace-pre"
+            className="pointer-events-none h-full w-full overflow-hidden py-3.5 px-4 font-mono text-[13.5px] sm:text-[14px] leading-6 whitespace-pre"
           >
             {lines.map((line, idx) => (
               <div key={idx}>{highlightPythonLine(line)}</div>
@@ -241,7 +241,7 @@ export function CodePlayground({
             autoCorrect="off"
             wrap="off"
             aria-label={`${title} Python code editor`}
-            className="absolute inset-0 h-full w-full resize-none overflow-auto bg-transparent py-3.5 px-4 font-mono text-[13px] sm:text-[13.5px] leading-6 whitespace-pre text-transparent caret-blue-600 outline-none selection:bg-blue-500/20 dark:caret-sky-400"
+            className="absolute inset-0 h-full w-full resize-none overflow-auto bg-transparent py-3.5 px-4 font-mono text-[13.5px] sm:text-[14px] leading-6 whitespace-pre text-transparent caret-blue-600 outline-none selection:bg-blue-500/20 dark:caret-sky-400"
           />
         </div>
       </div>
@@ -269,7 +269,7 @@ export function CodePlayground({
 
             <div
               className={cn(
-                "overflow-auto px-4 py-2.5 font-mono text-[13px] leading-5",
+                "overflow-auto px-4 py-2.5 font-mono text-[13px] sm:text-[13.5px] leading-5",
                 outputMaxHeightClass
               )}
             >

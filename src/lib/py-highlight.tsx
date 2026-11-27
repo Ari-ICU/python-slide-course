@@ -66,7 +66,7 @@ function tokenizeLineWithState(
 
     // Comment
     if (ch === "#") {
-      push(line.slice(i), "text-slate-500 dark:text-slate-400 italic");
+      push(line.slice(i), "text-slate-600 dark:text-slate-400 italic");
       break;
     }
 

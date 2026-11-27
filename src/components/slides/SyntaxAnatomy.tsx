@@ -115,15 +115,15 @@ export function SyntaxAnatomy({
               <div className="flex items-center gap-1.5">
                 <span
                   className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
+                    "flex size-4.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
                     style.num
                   )}
                 >
                   {idx + 1}
                 </span>
-                <span className="text-xs font-semibold text-foreground">{p.label}</span>
+                <span className="text-[13px] font-bold text-foreground">{p.label}</span>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-[13px] leading-relaxed text-foreground/80">
                 <RichText text={p.explain} />
               </p>
             </button>

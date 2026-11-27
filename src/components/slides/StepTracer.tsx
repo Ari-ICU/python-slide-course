@@ -120,7 +120,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
           </div>
         </div>
 
-        <div className="bg-slate-50/90 py-3 font-mono text-[13px] sm:text-sm leading-7 dark:bg-slate-950/75">
+        <div className="bg-slate-50/95 py-3 font-mono text-[13.5px] sm:text-[14.5px] leading-7 dark:bg-slate-950/80">
           {lines.map((line, i) => {
             const lineNum = i + 1;
             const isActive = currentStep.line === lineNum;
@@ -161,8 +161,8 @@ export function StepTracer({ title, code }: StepTracerProps) {
         </div>
 
         {currentStep.note && (
-          <div className="border-t bg-amber-50/60 px-4 py-2 text-xs font-medium text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-            <span className="mr-1.5 font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+          <div className="border-t bg-amber-50/70 px-4 py-2.5 text-[13px] font-medium text-amber-950 dark:bg-amber-950/35 dark:text-amber-200">
+            <span className="mr-1.5 font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
               Line {currentStep.line}:
             </span>
             {currentStep.note}
@@ -207,16 +207,16 @@ export function StepTracer({ title, code }: StepTracerProps) {
                       )}
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-xs font-semibold text-muted-foreground">
+                        <span className="font-mono text-xs font-bold text-foreground/75">
                           {name}
                         </span>
                         {changed && (
-                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-800 dark:text-amber-300">
                             updated
                           </span>
                         )}
                       </div>
-                      <div className="mt-1 truncate font-mono text-sm font-bold text-foreground">
+                      <div className="mt-1 truncate font-mono text-[15px] font-bold text-foreground">
                         {val}
                       </div>
                     </motion.div>

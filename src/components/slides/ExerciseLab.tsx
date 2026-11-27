@@ -44,15 +44,15 @@ export function ExerciseLab({
             <Target className="size-4" />
             Your Mission
           </div>
-          <p className="text-sm leading-relaxed text-foreground">
+          <p className="text-[14.5px] leading-relaxed text-foreground/90">
             <RichText text={task} />
           </p>
 
           <div className="space-y-1.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="text-xs font-bold uppercase tracking-wider text-foreground/70">
               Target Output
             </div>
-            <pre className="overflow-x-auto rounded-lg border bg-slate-950 px-3 py-2.5 font-mono text-xs leading-5 text-emerald-300">
+            <pre className="overflow-x-auto rounded-lg border bg-slate-950 px-3.5 py-2.5 font-mono text-[13px] leading-5 text-emerald-300">
               {expectedOutput}
             </pre>
           </div>
@@ -86,7 +86,7 @@ export function ExerciseLab({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
             >
-              <Card className="gap-1.5 border-amber-500/40 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-950 dark:text-amber-100">
+              <Card className="gap-1.5 border-amber-500/40 bg-amber-500/10 p-3.5 text-[13.5px] leading-relaxed text-amber-950 dark:text-amber-100">
                 <div className="flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">
                   <Lightbulb className="size-3.5" /> Hint
                 </div>

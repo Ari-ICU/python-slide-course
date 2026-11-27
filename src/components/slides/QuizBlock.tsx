@@ -336,10 +336,10 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                         </button>
                       )}
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-foreground">
+                    <div className="mt-1 text-[15px] font-bold text-foreground">
                       {activeQuestion.realCase.title}
                     </div>
-                    <p className="mt-1 text-[13px] leading-relaxed text-foreground/85">
+                    <p className="mt-1 text-sm leading-relaxed text-foreground/85">
                       <RichText text={activeQuestion.realCase.text} />
                     </p>
                   </div>
@@ -390,7 +390,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                     </div>
                   </div>
 
-                  <div className="flex overflow-x-auto py-3.5 font-mono text-[13.5px] leading-6">
+                  <div className="flex overflow-x-auto py-3.5 font-mono text-[14px] leading-6">
                     <div
                       aria-hidden="true"
                       className="select-none border-r border-border/60 pr-3 pl-3.5 text-right text-xs text-muted-foreground/50"
@@ -485,7 +485,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                   </div>
 
                   {/* Prompt */}
-                  <h3 className="text-base sm:text-[17px] font-semibold leading-snug text-foreground">
+                  <h3 className="font-heading text-[16.5px] sm:text-[18px] font-bold leading-snug text-foreground">
                     <RichText text={activeQuestion.prompt} />
                   </h3>
 
@@ -581,9 +581,9 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         className={cn(
-                          "rounded-xl border px-3.5 py-3 text-[13px] leading-relaxed",
+                          "rounded-xl border px-3.5 py-3 text-sm leading-relaxed",
                           isSolved
-                            ? "border-emerald-500/30 bg-emerald-500/8 text-emerald-950 dark:text-emerald-200"
+                            ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200"
                             : "border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-200"
                         )}
                       >

@@ -35,32 +35,32 @@ const TONE_STYLES: Record<
   { border: string; bg: string; badge: string; text: string }
 > = {
   blue: {
-    border: "border-blue-500/30",
-    bg: "bg-blue-500/8",
+    border: "border-blue-500/35",
+    bg: "bg-blue-500/[0.07]",
     badge: "bg-blue-600 text-white",
     text: "text-blue-700 dark:text-blue-300",
   },
   amber: {
-    border: "border-amber-500/30",
-    bg: "bg-amber-500/10",
+    border: "border-amber-500/40",
+    bg: "bg-amber-500/[0.09]",
     badge: "bg-amber-500 text-slate-950",
-    text: "text-amber-700 dark:text-amber-300",
+    text: "text-amber-800 dark:text-amber-300",
   },
   emerald: {
-    border: "border-emerald-500/30",
-    bg: "bg-emerald-500/8",
+    border: "border-emerald-500/35",
+    bg: "bg-emerald-500/[0.07]",
     badge: "bg-emerald-600 text-white",
     text: "text-emerald-700 dark:text-emerald-300",
   },
   purple: {
-    border: "border-violet-500/30",
-    bg: "bg-violet-500/8",
+    border: "border-violet-500/35",
+    bg: "bg-violet-500/[0.07]",
     badge: "bg-violet-600 text-white",
     text: "text-violet-700 dark:text-violet-300",
   },
   red: {
-    border: "border-rose-500/30",
-    bg: "bg-rose-500/8",
+    border: "border-rose-500/35",
+    bg: "bg-rose-500/[0.07]",
     badge: "bg-rose-600 text-white",
     text: "text-rose-700 dark:text-rose-300",
   },
@@ -105,11 +105,11 @@ export function SlideRenderer({
               {slide.badge}
             </Badge>
 
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl leading-[1.12]">
+            <h1 className="font-heading text-3xl font-extrabold tracking-[-0.025em] text-foreground sm:text-5xl leading-[1.1]">
               {slide.title}
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="max-w-xl text-base leading-relaxed text-foreground/80 sm:text-[18px]">
               {slide.subtitle}
             </p>
 
@@ -154,13 +154,13 @@ export function SlideRenderer({
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.06 * idx, duration: 0.25 }}
                 >
-                  <Card className="flex-row items-center gap-3.5 p-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <Card className="flex-row items-center gap-3.5 p-4">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/12 text-blue-600 dark:text-blue-400">
                       <Icon className="size-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-foreground">{item.label}</div>
-                      <div className="text-xs text-muted-foreground">{item.detail}</div>
+                      <div className="text-[15px] font-bold text-foreground">{item.label}</div>
+                      <div className="text-[13px] text-foreground/75">{item.detail}</div>
                     </div>
                   </Card>
                 </motion.div>
@@ -193,8 +193,8 @@ export function SlideRenderer({
                   {mod.num}
                 </span>
                 <div>
-                  <div className="text-sm font-semibold text-foreground">{mod.title}</div>
-                  <div className="text-xs text-muted-foreground">{mod.desc}</div>
+                  <div className="text-[15px] font-bold text-foreground">{mod.title}</div>
+                  <div className="text-[13px] leading-snug text-foreground/75">{mod.desc}</div>
                 </div>
               </motion.button>
             ))}
@@ -207,18 +207,18 @@ export function SlideRenderer({
   return (
     <div className="flex flex-col gap-5">
       {/* Unified Slide Header */}
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="text-[11px] font-semibold">
+          <Badge variant="secondary" className="px-2.5 py-0.5 text-xs font-semibold">
             {slide.badge}
           </Badge>
-          <span className="text-xs text-muted-foreground">~{slide.notes.duration}</span>
+          <span className="text-xs font-medium text-muted-foreground">~{slide.notes.duration}</span>
         </div>
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-balance text-foreground sm:text-[2rem] leading-tight">
+        <h2 className="font-heading text-2xl font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-[2.1rem] leading-[1.15]">
           {slide.title}
         </h2>
         {slide.lead && (
-          <p className="max-w-3xl text-[15px] leading-relaxed text-foreground/75 sm:text-base">
+          <p className="max-w-3xl text-[15.5px] leading-relaxed text-foreground/85 sm:text-[17px]">
             <RichText text={slide.lead} />
           </p>
         )}
@@ -256,12 +256,12 @@ export function SlideRenderer({
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="flex flex-col gap-3.5 lg:col-span-6">
             {slide.analogy && (
-              <Card className="gap-1.5 border-amber-500/35 bg-amber-500/8 p-4">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <Card className="gap-1.5 border-amber-500/40 bg-amber-500/10 p-4">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
                   <Lightbulb className="size-4" />
                   {slide.analogy.title}
                 </div>
-                <p className="text-sm leading-relaxed text-foreground">
+                <p className="text-[14.5px] leading-relaxed text-foreground/90">
                   <RichText text={slide.analogy.text} />
                 </p>
               </Card>
@@ -278,8 +278,8 @@ export function SlideRenderer({
                   <Card className="flex-row items-start gap-3 p-3.5">
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
                     <div>
-                      <div className="text-sm font-semibold">{b.title}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-[15px] font-bold text-foreground">{b.title}</div>
+                      <div className="text-[13.5px] leading-relaxed text-foreground/80">
                         <RichText text={b.desc} />
                       </div>
                     </div>
@@ -302,7 +302,7 @@ export function SlideRenderer({
                     <div className="flex items-center justify-between">
                       <span
                         className={cn(
-                          "rounded-md px-2 py-0.5 font-mono text-[11px] font-bold",
+                          "rounded-md px-2 py-0.5 font-mono text-xs font-bold",
                           st.badge
                         )}
                       >
@@ -312,8 +312,8 @@ export function SlideRenderer({
                         <ArrowRight className="hidden size-3.5 text-muted-foreground sm:block" />
                       )}
                     </div>
-                    <div className="mt-1 text-sm font-semibold">{step.title}</div>
-                    <div className="text-xs leading-snug text-muted-foreground">
+                    <div className="mt-1 text-[15px] font-bold text-foreground">{step.title}</div>
+                    <div className="text-[13px] leading-snug text-foreground/80">
                       <RichText text={step.desc} />
                     </div>
                   </Card>
@@ -345,11 +345,11 @@ export function SlideRenderer({
                 transition={{ delay: 0.05 * i }}
               >
                 <Card className="gap-1.5 p-4">
-                  <Badge variant="secondary" className="w-fit font-mono text-xs text-blue-700 dark:text-blue-300">
+                  <Badge variant="secondary" className="w-fit font-mono text-xs font-semibold text-blue-700 dark:text-blue-300">
                     {pt.tag}
                   </Badge>
-                  <div className="text-sm font-semibold text-foreground">{pt.title}</div>
-                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                  <div className="text-[15px] font-bold text-foreground">{pt.title}</div>
+                  <p className="text-sm leading-relaxed text-foreground/80">
                     <RichText text={pt.desc} />
                   </p>
                 </Card>
@@ -375,11 +375,11 @@ export function SlideRenderer({
           {slide.rules && (
             <div className="grid gap-2.5 sm:grid-cols-3">
               {slide.rules.map((r) => (
-                <Card key={r.label} className="gap-1 p-3 bg-muted/30">
-                  <div className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">
+                <Card key={r.label} className="gap-1.5 p-3.5 bg-muted/35">
+                  <div className="font-mono text-[13px] font-bold text-blue-700 dark:text-blue-300">
                     {r.label}
                   </div>
-                  <div className="text-[13px] leading-relaxed text-muted-foreground">
+                  <div className="text-[13.5px] leading-relaxed text-foreground/80">
                     <RichText text={r.text} />
                   </div>
                 </Card>
@@ -434,14 +434,14 @@ export function SlideRenderer({
                           {card.pill}
                         </span>
                       </div>
-                      <div className="rounded-lg border bg-muted/40 px-2.5 py-1.5 font-mono text-xs font-semibold text-foreground whitespace-pre-wrap">
+                      <div className="rounded-lg border bg-muted/45 px-3 py-2 font-mono text-[13px] font-semibold text-foreground whitespace-pre-wrap">
                         {card.example}
                       </div>
-                      <p className="text-[13px] leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-foreground/80">
                         <RichText text={card.desc} />
                       </p>
                     </div>
-                    <div className={cn("flex items-start gap-1.5 text-xs font-medium", st.text)}>
+                    <div className={cn("flex items-start gap-1.5 text-[12.5px] font-semibold", st.text)}>
                       <Lightbulb className="mt-0.5 size-3.5 shrink-0" />
                       <span>
                         <RichText text={card.tip} />
@@ -483,22 +483,22 @@ export function SlideRenderer({
                 >
                   <Card className={cn("h-full gap-2.5 p-4", st.border, st.bg)}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-foreground">{col.title}</span>
+                      <span className="text-[15px] font-bold text-foreground">{col.title}</span>
                       <span
                         className={cn(
-                          "shrink-0 whitespace-nowrap rounded px-2 py-0.5 font-mono text-[10px] font-bold",
+                          "shrink-0 whitespace-nowrap rounded px-2 py-0.5 font-mono text-[11px] font-bold",
                           st.badge
                         )}
                       >
                         {col.rule}
                       </span>
                     </div>
-                    <pre className="overflow-x-auto rounded-lg border bg-background/90 px-3 py-2 font-mono text-xs leading-5">
+                    <pre className="overflow-x-auto rounded-lg border bg-background/95 px-3 py-2.5 font-mono text-[13px] leading-6">
                       {col.example.split("\n").map((line, lIdx) => (
                         <div key={lIdx}>{highlightPythonLine(line)}</div>
                       ))}
                     </pre>
-                    <p className="text-[13px] leading-relaxed text-muted-foreground">
+                    <p className="text-sm leading-relaxed text-foreground/80">
                       <RichText text={col.desc} />
                     </p>
                   </Card>
