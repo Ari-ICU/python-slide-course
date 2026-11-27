@@ -747,14 +747,25 @@ print(f"Student: {name} | Age: {age} | GPA: {gpa:.2f}")`,
       },
     ],
     codeBlock: {
-      title: "Test All 7 Math Operators Live",
-      code: `total_cookies = 17
-student_count = 5
+      title: "Try Every Math Operator",
+      code: `# --- Basic Math ---
+a = 10
+b = 3
 
-print("Exact share (/):", total_cookies / student_count)
-print("Whole cookies each (//):", total_cookies // student_count)
-print("Leftover cookies (%):", total_cookies % student_count)
-print("Power (2 ** 5):", 2 ** 5)`,
+print(a + b)   # 13  → add
+print(a - b)   # 7   → subtract
+print(a * b)   # 30  → multiply
+
+# --- Division (3 different ways!) ---
+cookies = 17
+kids    = 5
+
+print(cookies / kids)   # 3.4  → exact share (always decimal)
+print(cookies // kids)  # 3    → whole cookies each (drops leftover)
+print(cookies % kids)   # 2    → leftover cookies in the jar
+
+# --- Power ---
+print(2 ** 4)   # 16  → 2 × 2 × 2 × 2`,
     },
     notes: {
       duration: "5 min",
