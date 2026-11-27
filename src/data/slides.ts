@@ -749,20 +749,20 @@ print(f"Student: {name} | Age: {age} | GPA: {gpa:.2f}")`,
     codeBlock: {
       title: "Try Every Math Operator",
       code: `# --- Basic Math ---
-a = 10
-b = 3
+x = 10
+y = 3
 
-print(a + b)   # 13  → add
-print(a - b)   # 7   → subtract
-print(a * b)   # 30  → multiply
+print(x + y)   # 13  → add
+print(x - y)   # 7   → subtract
+print(x * y)   # 30  → multiply
 
-# --- Division (3 different ways!) ---
-cookies = 17
-kids    = 5
+# --- Division: 3 different ways ---
+total  = 17    # items to share
+people = 5     # number of people
 
-print(cookies / kids)   # 3.4  → exact share (always decimal)
-print(cookies // kids)  # 3    → whole cookies each (drops leftover)
-print(cookies % kids)   # 2    → leftover cookies in the jar
+print(total / people)    # 3.4  → exact decimal share
+print(total // people)   # 3    → whole number only (drops .4)
+print(total % people)    # 2    → remainder left over
 
 # --- Power ---
 print(2 ** 4)   # 16  → 2 × 2 × 2 × 2`,
