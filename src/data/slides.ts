@@ -329,6 +329,7 @@ print("Total minutes:", hours * 60)`,
         { part: "03", title: "4 Core Types" },
         { part: "04", title: "Input & int()" },
         { part: "05", title: "f-strings" },
+        { part: "06", title: "In-Class Exercise" },
       ],
     },
     notes: {
@@ -400,10 +401,6 @@ print("Welcome,", "Student")`,
     badge: "Module 01 • Part 2 of 5",
     title: "Variables: Labeled Storage Boxes",
     lead: "A variable gives a clear name to a value in memory so you can reuse or update it later. Think of `=` as 'put inside', NOT math equality.",
-    realCase: {
-      title: "Real-World Case: Tracking a Player Scoreboard",
-      text: "Suppose a game tracks a student's name and current score. Instead of repeating `10` everywhere and losing track when 5 bonus points are earned, you store `10` in a labeled box called `score`, calculate the new total (`10 + 5`), and update that same box to `15`.",
-    },
     syntaxAnatomy: {
       title: "Anatomy of a Variable Assignment",
       parts: [
@@ -447,10 +444,6 @@ print(student_name, "earned", score, "points")`,
     badge: "Module 01 • Part 3 of 5",
     title: "The 4 Core Data Types",
     lead: "Python tracks the *type* of every value so it knows whether `+` means adding numbers or joining words. Use `type(x)` anytime to inspect.",
-    realCase: {
-      title: "Real-World Case: Filling Out a Student Registration Form",
-      text: "A school sign-up form stores different kinds of data: a student's name (text), age (a whole number), GPA (a decimal), and enrollment status (a Yes/No flag). Python labels these `str`, `int`, `float`, and `bool` so it knows which operations make sense.",
-    },
     cards: [
       {
         pill: "str (String)",
@@ -572,10 +565,6 @@ print("Your age in 2026 is:", age)`,
     badge: "Module 01 • Part 5 of 5",
     title: "Clean Output with f-strings",
     lead: "Instead of gluing strings with `+` and `str()`, use an **f-string** (`f\"...\"`) to drop variables and math cleanly right inside curly braces `{ }`.",
-    realCase: {
-      title: "Real-World Case: Formatting a Store Checkout Receipt",
-      text: "A cash register receipt blends fixed labels (`Item:`, `Total due:`) with live numbers (`Notebook`, `3`, `$13.50`) formatted neatly to two cents. An f-string works like a fill-in-the-blank template where variables go directly inside `{ }`.",
-    },
     syntaxAnatomy: {
       title: "Anatomy of an f-string",
       parts: [
@@ -625,6 +614,42 @@ print(f"20% off single price: \${price * 0.8:.2f}")`,
       watchOut: "Forgetting the leading `f` prints literal `{total}` instead of its value.",
     },
   },
+  {
+    id: "exercise-1-profile",
+    moduleId: "basics",
+    layout: "exercise",
+    badge: "Module 01 • In-Class Exercise",
+    title: "In-Class Exercise: Student Profile Card",
+    lead: "Practice variables, `int()` conversion, math, and an `f-string` in one quick class activity.",
+    task: 'Convert `birth_year_text = "2004"` into an integer, calculate `age = 2026 - birth_year`, and print `"Student: Dara | Age: 22 | GPA: 3.85"` using an f-string.',
+    expectedOutput: `Student: Dara | Age: 22 | GPA: 3.85`,
+    starterCode: `name = "Dara"
+birth_year_text = "2004"
+gpa = 3.85
+
+# 1. Convert birth_year_text to int and compute age
+birth_year = 0
+age = 0
+
+# 2. Print the formatted card using an f-string
+print("Fix me!")`,
+    hint: 'Use `birth_year = int(birth_year_text)` and `age = 2026 - birth_year`, then `print(f"Student: {name} | Age: {age} | GPA: {gpa:.2f}")`.',
+    solutionCode: `name = "Dara"
+birth_year_text = "2004"
+gpa = 3.85
+
+birth_year = int(birth_year_text)
+age = 2026 - birth_year
+
+print(f"Student: {name} | Age: {age} | GPA: {gpa:.2f}")`,
+    notes: {
+      duration: "4 min",
+      goal: "Let students combine variables, `int()`, subtraction, and `f-strings` before Module 02.",
+      say: "Give students 3 minutes to convert `birth_year_text` with `int()` and format the final line.",
+      ask: "What happens if we try `2026 - birth_year_text` without `int()`?",
+      watchOut: "Remind students to format `gpa` with `{gpa:.2f}` or `{gpa}` cleanly.",
+    },
+  },
 
   /* ==================== MODULE 02: LOGIC & DECISIONS ==================== */
   {
@@ -672,7 +697,8 @@ print(f"20% off single price: \${price * 0.8:.2f}")`,
         { part: "02", title: "Comparisons" },
         { part: "03", title: "and / or / not" },
         { part: "04", title: "if / elif / else" },
-        { part: "05", title: "Checkpoint #1" },
+        { part: "05", title: "In-Class Exercise" },
+        { part: "06", title: "Checkpoint #1" },
       ],
     },
     notes: {
@@ -749,10 +775,6 @@ print("Power (2 ** 5):", 2 ** 5)`,
     badge: "Module 02 • Part 2 of 5",
     title: "Comparison Operators (== != > < >= <=)",
     lead: "Comparisons ask Python a Yes/No question and **always** give back a `bool` (`True` or `False`).",
-    realCase: {
-      title: "Real-World Case: Checking Exam Pass Marks & Valid Score Ranges",
-      text: "Before issuing a certificate, a grading portal asks Yes/No questions: Did the student score at least 60? Did they get a perfect 100? Is the entered score safely between 0 and 100? Comparisons turn each rule into `True` or `False`.",
-    },
     cards: [
       {
         pill: "==   !=",
@@ -914,6 +936,54 @@ print("Final grade:", grade)`,
     },
   },
   {
+    id: "exercise-2-ticket",
+    moduleId: "logic",
+    layout: "exercise",
+    badge: "Module 02 • In-Class Exercise",
+    title: "In-Class Exercise: Movie Ticket Pricer",
+    lead: "Write an `if / elif / else` decision chain to pick the right ticket price for any age.",
+    task: "Complete the conditions so age under 12 pays `$5`, age 12 to 17 pays `$8`, age 60 or older pays `$6`, and everyone else pays `$12`.",
+    expectedOutput: `Age 10 -> Ticket: $5
+Age 16 -> Ticket: $8
+Age 25 -> Ticket: $12
+Age 65 -> Ticket: $6`,
+    starterCode: `def get_ticket(age):
+    # Fix the conditions below using if / elif / else
+    if age < 12:
+        price = 5
+    else:
+        price = 12
+    print(f"Age {age} -> Ticket: \${price}")
+
+get_ticket(10)
+get_ticket(16)
+get_ticket(25)
+get_ticket(65)`,
+    hint: "Add `elif age <= 17: price = 8` and `elif age >= 60: price = 6` between `if age < 12:` and `else:`.",
+    solutionCode: `def get_ticket(age):
+    if age < 12:
+        price = 5
+    elif age <= 17:
+        price = 8
+    elif age >= 60:
+        price = 6
+    else:
+        price = 12
+    print(f"Age {age} -> Ticket: \${price}")
+
+get_ticket(10)
+get_ticket(16)
+get_ticket(25)
+get_ticket(65)`,
+    notes: {
+      duration: "5 min",
+      goal: "Practice writing multi-branch `if / elif / else` rules before Checkpoint #1.",
+      say: "Have students test all 4 ages (`10`, `16`, `25`, `65`) and verify each branch matches.",
+      ask: "Why does `age <= 17` work cleanly right after `if age < 12:`?",
+      watchOut: "Remind students to put `:` at the end of every `if`, `elif`, and `else` line.",
+    },
+  },
+  {
     id: "quiz-1",
     moduleId: "logic",
     layout: "quiz",
@@ -1042,10 +1112,6 @@ else:
     badge: "Module 03 • Part 1 of 5",
     title: "Why Loops? Stop Copy-Pasting",
     lead: "Computers excel at repeating tasks accurately. A loop lets 2 lines of code do the work of 1,000.",
-    realCase: {
-      title: "Real-World Case: Sending Daily Course Reminders",
-      text: "Imagine sending a progress check-in for 365 days or welcoming 10,000 new users. Writing one `print()` line per day does not scale—a loop writes the rule once and tells Python how many times to repeat it.",
-    },
     columns: [
       {
         title: "Without a Loop (Repetitive)",
@@ -1083,10 +1149,6 @@ for number in range(1, 6):
     badge: "Module 03 • Part 2 of 5",
     title: "for Loops & range() Step by Step",
     lead: "A `for` loop repeats once for each value in a sequence. `range(start, stop)` starts at `start` and stops **before** `stop`.",
-    realCase: {
-      title: "Real-World Case: Adding Up Daily Cash Register Totals",
-      text: "Think of adding bills into a cash drawer: start the running `total` at `0`, take each day's number (`1`, `2`, `3`, `4`) one round at a time, and add it onto `total` until the whole range is counted.",
-    },
     syntaxAnatomy: {
       title: "Anatomy of a for Loop",
       parts: [
@@ -1125,10 +1187,6 @@ print("Done! Sum =", total)`,
     badge: "Module 03 • Part 3 of 5",
     title: "while Loops: Repeat Until False",
     lead: "Use `for` when you know the count or collection. Use `while` when you want to repeat **as long as** a condition remains `True`.",
-    realCase: {
-      title: "Real-World Case: Rocket Launch Countdown Timer",
-      text: "Mission control announces the countdown (`3`, `2`, `1`) repeatedly as long as the timer stays above zero. Each round lowers `count` by 1 until `count > 0` becomes `False`, then launches.",
-    },
     rules: [
       { label: "1. Start Variable", text: "Set a starting value before the loop (`count = 3`)." },
       { label: "2. Check Condition", text: "`while count > 0:` runs the body only if `True`." },
@@ -1157,10 +1215,6 @@ print("Liftoff!")`,
     badge: "Module 03 • Part 4 of 5",
     title: "Loop Control: break vs continue",
     lead: "Inside any `for` or `while` loop, you have two special steering commands to exit early or skip a turn.",
-    realCase: {
-      title: "Real-World Case: Scanning Packages on a Conveyor Belt",
-      text: "While inspecting packages numbered 1 to 5, if item `#3` is damaged you can skip just that item and continue scanning (`continue`). If you spot the urgent package `#4` you were searching for, you stop the belt immediately (`break`).",
-    },
     columns: [
       {
         title: "break — Stop Loop Completely",
@@ -1284,7 +1338,8 @@ for step in range(1, 11):
         { part: "03", title: "Filter Lists" },
         { part: "04", title: "Dictionaries" },
         { part: "05", title: ".items() Loop" },
-        { part: "06", title: "Checkpoint #2" },
+        { part: "06", title: "In-Class Exercise" },
+        { part: "07", title: "Checkpoint #2" },
       ],
     },
     notes: {
@@ -1302,10 +1357,6 @@ for step in range(1, 11):
     badge: "Module 04 • Part 1 of 6",
     title: "Lists: Ordered Collections & Indexing",
     lead: "A list stores multiple items in order inside square brackets `[ ]`. Click any item below to see its **positive** (`0..`) and **negative** (`-1..`) index!",
-    realCase: {
-      title: "Real-World Case: Tracking Items in a Shopping Cart",
-      text: "When order matters—like groceries in a cart or songs in a playlist—storing 10 separate variables is messy. Putting them in one ordered list lets you grab the first item (`[0]`), swap an item, or grab the last item (`[-1]`) anytime.",
-    },
     collectionVisual: {
       kind: "list",
       varName: "fruits",
@@ -1400,10 +1451,6 @@ print("Removed:", removed, "| Now:", scores)`,
     badge: "Module 04 • Part 3 of 6",
     title: "Looping & Filtering Lists Step by Step",
     lead: "In Python, you don't need index numbers just to visit every item — loop directly with `for item in items:`!",
-    realCase: {
-      title: "Real-World Case: Building an Honor-Roll List from Exam Scores",
-      text: "Given a class list of exam scores, a teacher wants a second list containing only scores of 85 or higher. Start with an empty `honors` list, check each score one by one, and keep only the qualifying ones.",
-    },
     rules: [
       { label: "Direct Loop", text: "`for score in scores:` sets `score` to each score one by one automatically." },
       { label: "Filter Pattern", text: "Start with `honors = []`, check `if score >= 85:`, then `.append(score)`." },
@@ -1435,10 +1482,6 @@ print("Honor scores:", honors)`,
     badge: "Module 04 • Part 4 of 6",
     title: "Dictionaries: Key -> Value Pairs",
     lead: "Lists look up values by number (`0, 1, 2`). Dictionaries look up values by meaningful **key name** inside `{ }`. Click any pair below!",
-    realCase: {
-      title: "Real-World Case: Storing a Student Profile Card",
-      text: "On a student ID card, remembering whether `grade` is at position `0` or `1` is error-prone. A dictionary pairs descriptive labels (`\"name\"`, `\"grade\"`, `\"track\"`) directly with their values and safely handles missing fields via `.get()`.",
-    },
     collectionVisual: {
       kind: "dict",
       varName: "student",
@@ -1523,6 +1566,48 @@ print(f"Buy one of each: \${total_all:.2f}")`,
       say: "Show how `sum(menu.values())` computes the total across all dictionary values in one line.",
       ask: "How would you check if `\"Matcha\"` is in `menu` before reading it? (`\"Matcha\" in menu`)",
       watchOut: "Forgetting `.items()` when writing `for item, price in menu:` causes a `ValueError` because plain `for x in menu:` only yields keys!",
+    },
+  },
+  {
+    id: "exercise-3-menu",
+    moduleId: "collections",
+    layout: "exercise",
+    badge: "Module 04 • In-Class Exercise",
+    title: "In-Class Exercise: Café Order Total",
+    lead: "Combine a `list` of ordered items with a `dict` of prices to calculate the customer's total bill.",
+    task: "Loop through `order = [\"Coffee\", \"Cake\", \"Matcha\"]`, look up each item's price in `menu` safely using `.get(item, 0)`, add it to `total`, and print the final bill.",
+    expectedOutput: `Coffee: $2.50
+Cake: $3.20
+Matcha: $0.00
+Total Bill: $5.70`,
+    starterCode: `menu = {"Coffee": 2.50, "Tea": 1.80, "Cake": 3.20}
+order = ["Coffee", "Cake", "Matcha"]
+total = 0
+
+# Loop over order, look up price safely with menu.get(item, 0),
+# print each item, and add to total!
+for item in order:
+    price = 0
+    print(f"{item}: \${price:.2f}")
+
+print(f"Total Bill: \${total:.2f}")`,
+    hint: 'Inside the loop, set `price = menu.get(item, 0)` and `total = total + price`.',
+    solutionCode: `menu = {"Coffee": 2.50, "Tea": 1.80, "Cake": 3.20}
+order = ["Coffee", "Cake", "Matcha"]
+total = 0
+
+for item in order:
+    price = menu.get(item, 0)
+    total = total + price
+    print(f"{item}: \${price:.2f}")
+
+print(f"Total Bill: \${total:.2f}")`,
+    notes: {
+      duration: "5 min",
+      goal: "Combine list iteration, dictionary `.get()` safety, and running totals before Checkpoint #2.",
+      say: "Notice `\"Matcha\"` is NOT in `menu` — using `.get(item, 0)` prevents a `KeyError` crash!",
+      ask: "What happens if we wrote `menu[item]` instead of `menu.get(item, 0)`?",
+      watchOut: "Remind students to format money with `:.2f` inside f-strings.",
     },
   },
   {
@@ -1696,10 +1781,6 @@ print(f"Shoes sale:  \${shoes_price:.2f}")`,
     badge: "Module 05 • Part 2 of 5",
     title: "return vs print() — The #1 Beginner Trap",
     lead: "`print()` only shows text on screen for humans. `return` sends a real usable value back to your code so you can store or calculate with it.",
-    realCase: {
-      title: "Real-World Case: Calculator Screen vs Passing a Total to Checkout",
-      text: "Showing `7` on a screen (`print()`) lets a human read it, but the rest of your app cannot multiply or tax what was only displayed on screen. A function must `return` its result so later lines can save or reuse that value.",
-    },
     columns: [
       {
         title: "Using print() Inside Function",
@@ -1745,10 +1826,6 @@ print("good_result is:", good_result, "-> * 10 =", good_result * 10)`,
     badge: "Module 05 • Part 3 of 5",
     title: "Default Arguments & Variable Scope",
     lead: "Give optional parameters smart fallback values, and see why variables created inside a `def` stay private to that function.",
-    realCase: {
-      title: "Real-World Case: Course Sign-Up Badges with a Default Role",
-      text: "Most people joining a class are Students while a few are Instructors. Setting `role=\"Student\"` as a default avoids typing `\"Student\"` on every call, while keeping internal helper variables private inside the function.",
-    },
     points: [
       {
         tag: 'role="Student"',
@@ -1931,7 +2008,8 @@ print(c_to_f("hot"))`,
         { part: "02", title: "__init__ & self" },
         { part: "03", title: "Methods & __str__" },
         { part: "04", title: "Inheritance" },
-        { part: "05", title: "Checkpoint #3" },
+        { part: "05", title: "In-Class Exercise" },
+        { part: "06", title: "Checkpoint #3" },
       ],
     },
     notes: {
@@ -2006,10 +2084,6 @@ print(f"{dog2.name} is {dog2.age} years old")`,
     badge: "Module 06 • Part 2 of 5",
     title: "Inside __init__ & self (Line by Line)",
     lead: "`__init__` runs automatically whenever you create an object, and `self` always means **that specific object** being built or updated.",
-    realCase: {
-      title: "Real-World Case: Enrolling Separate Students with Independent Scores",
-      text: "When Ada and Leo both enroll in a course, each student gets their own profile box (`self`). Running `student1.add_bonus(5)` adds 5 points to Ada's record while leaving Leo's score completely untouched.",
-    },
     rules: [
       { label: "1. __init__(self, ...)", text: "The constructor — sets starting fields right when `Student(...)` is called." },
       { label: "2. What is self?", text: "Calling `student1.add_bonus(5)` silently passes `student1` as `self`!" },
@@ -2045,10 +2119,6 @@ print(student1.name, student1.score, "|", student2.name, student2.score)`,
     badge: "Module 06 • Part 3 of 5",
     title: "Instance Methods & __str__",
     lead: "Methods are functions inside a class that read or safely update `self`. Adding `__str__` gives every object a clean human-readable print format!",
-    realCase: {
-      title: "Real-World Case: A Bank Account with Deposits & Readable Statements",
-      text: "A bank account pairs customer data (`owner`, `balance`) with safe actions like `deposit()`. Adding `__str__` turns `print(account)` from a cryptic memory address into a clean account summary line.",
-    },
     syntaxAnatomy: {
       title: "How Method Calls Pass self",
       parts: [
@@ -2171,6 +2241,51 @@ print("Is student2 a Student?", isinstance(student2, Student))`,
       say: "Point at `print(s2)`: even though `HonorStudent` didn't define `__str__`, it inherited `Student.__str__` automatically!",
       ask: "When should you use inheritance vs just adding a field to the existing class?",
       watchOut: "Keep inheritance shallow (1–2 levels) for clean, readable beginner code.",
+    },
+  },
+  {
+    id: "exercise-4-book",
+    moduleId: "oop",
+    layout: "exercise",
+    badge: "Module 06 • In-Class Exercise",
+    title: "In-Class Exercise: Build a Book Class",
+    lead: "Create your own `Book` blueprint with `__init__`, `self`, and `__str__` to format book details cleanly.",
+    task: 'Complete the `Book` class so `Book("Python 101", "Dara", 220)` stores `title`, `author`, and `pages`, and `print(book)` outputs `"Python 101 by Dara (220 pages)"`.',
+    expectedOutput: `Python 101 by Dara (220 pages)
+Clean Code by Mina (310 pages)`,
+    starterCode: `class Book:
+    def __init__(self, title, author, pages):
+        # Save title, author, and pages on self
+        pass
+
+    def __str__(self):
+        # Return: "<title> by <author> (<pages> pages)"
+        return "Fix __str__!"
+
+book1 = Book("Python 101", "Dara", 220)
+book2 = Book("Clean Code", "Mina", 310)
+print(book1)
+print(book2)`,
+    hint: 'In `__init__`, write `self.title = title`, `self.author = author`, `self.pages = pages`. In `__str__`, `return f"{self.title} by {self.author} ({self.pages} pages)"`.',
+    solutionCode: `class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+    def __str__(self):
+        return f"{self.title} by {self.author} ({self.pages} pages)"
+
+book1 = Book("Python 101", "Dara", 220)
+book2 = Book("Clean Code", "Mina", 310)
+print(book1)
+print(book2)`,
+    notes: {
+      duration: "5 min",
+      goal: "Let students build a complete class from scratch with `__init__`, `self`, and `__str__`.",
+      say: "Point out that `print(book1)` automatically calls `book1.__str__()`.",
+      ask: "Why must `__str__` use `return` instead of `print()`?",
+      watchOut: "Remember `self.` before each attribute inside `__init__` and `__str__`.",
     },
   },
   {
