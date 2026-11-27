@@ -102,7 +102,7 @@ function SceneFrame({
           {details}
           <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] px-3.5 py-2.5">
             <div className="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-              Plain-English Logic
+              How It Works
             </div>
             <div className="mt-1 text-[13px] sm:text-sm leading-relaxed text-foreground/90">
               {ruleText}
@@ -110,7 +110,7 @@ function SceneFrame({
           </div>
           <div className="rounded-xl border border-border/80 bg-slate-950 px-3.5 py-2.5 font-mono text-[13px] text-emerald-300">
             <div className="text-[11px] font-sans font-bold uppercase tracking-wider text-slate-400">
-              Live Values Preview
+              Live Code
             </div>
             <div className="mt-1 whitespace-pre-wrap leading-5">{previewCode}</div>
           </div>
@@ -130,7 +130,7 @@ function ScreenVsNoteScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Monitor vs Sticky Note"
+      tag="Screen Output vs Code Note"
       compact={compact}
       onReset={() => {
         setMessage("Hello, Python!");
@@ -161,7 +161,7 @@ function ScreenVsNoteScene({ compact }: { compact?: boolean }) {
           </Button>
         </>
       }
-      ruleText={`The user sees "${message}" on screen, while "# ${note}" stays strictly as a reminder for programmers.`}
+      ruleText={`Users see "${message}" on the screen. The "# ${note}" line is just a note for you — Python ignores it.`}
       previewCode={`print("${message}")\n# ${note}`}
     >
       <svg viewBox="0 0 640 190" className={SVG_FRAME_CLASS}>
@@ -207,7 +207,7 @@ function ScoreBoxScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Memory Boxes"
+      tag="Memory Boxes"
       compact={compact}
       onReset={() => {
         setStudentName("Ada");
@@ -252,7 +252,7 @@ function ScoreBoxScene({ compact }: { compact?: boolean }) {
           </div>
         </>
       }
-      ruleText={`First put ${score} into score, calculate ${score} + ${bonusPoints} = ${updatedScore} on the right, then replace score with ${updatedScore}.`}
+      ruleText={`Start with ${score} in score, add ${bonusPoints} to get ${updatedScore}, and save ${updatedScore} back into score.`}
       previewCode={`student_name = "${studentName}"\nscore = ${score} + ${bonusPoints}  # -> ${updatedScore}`}
     >
       <svg viewBox="0 0 640 185" className={SVG_FRAME_CLASS}>
@@ -306,7 +306,7 @@ function TypeSorterScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Registration Form & Type Sorter"
+      tag="Data Types Sorter"
       compact={compact}
       onReset={() => {
         setStudentName("Mina");
@@ -384,7 +384,7 @@ function ConverterScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Text-to-Number Converter"
+      tag="Text to Number Converter"
       compact={compact}
       onReset={() => {
         setYear(2004);
@@ -403,8 +403,8 @@ function ConverterScene({ compact }: { compact?: boolean }) {
       }
       ruleText={
         useInt
-          ? `Keyboard input "${year}" arrives as text, int() turns it into number ${year}, and 2026 - ${year} = ${age}.`
-          : `Without int(), Python cannot subtract text "${year}" from the number 2026 — it raises TypeError!`
+          ? `input() gives text "${year}". int() converts it to the number ${year}, so 2026 - ${year} = ${age}.`
+          : `Without int(), "${year}" is still text. Python cannot subtract text from 2026, so it crashes with a TypeError.`
       }
       previewCode={
         useInt
@@ -478,7 +478,7 @@ function ReceiptScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Store Receipt Builder"
+      tag="Store Receipt Builder"
       compact={compact}
       onReset={() => {
         setItemIdx(0);
@@ -502,7 +502,7 @@ function ReceiptScene({ compact }: { compact?: boolean }) {
           </div>
         </>
       }
-      ruleText={`Drop ${item.name}, ${quantity}, and $${totalCost.toFixed(2)} straight into the { } slots — :.2f always keeps two decimal digits.`}
+      ruleText={`f-strings plug ${item.name}, ${quantity}, and $${totalCost.toFixed(2)} straight into { } slots. Using :.2f always shows 2 decimal places.`}
       previewCode={`f"Item: {item_name} x {quantity}" -> "Item: ${item.name} x ${quantity}"\nf"Total due: \${total_cost:.2f}" -> "Total due: $${totalCost.toFixed(2)}"`}
     >
       <svg viewBox="0 0 640 175" className={SVG_FRAME_CLASS}>
@@ -557,7 +557,7 @@ function CookieDivisionScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Cookie Sharing Simulator"
+      tag="Cookie Sharing"
       compact={compact}
       onReset={() => {
         setTotalCookies(17);
@@ -653,8 +653,8 @@ function CookieDivisionScene({ compact }: { compact?: boolean }) {
       }
       ruleText={
         leftovers === 0
-          ? `${totalCookies} divides evenly by ${studentCount}: / gives ${exactShare} (decimal), // gives ${wholeEach} (whole), and % leaves 0.`
-          : `${studentCount} × ${wholeEach} = ${usedCookies} whole cookies handed out (//), leaving ${leftovers} in the jar (%). Cutting them gives ${exactShare} (/).`
+          ? `${totalCookies} splits evenly among ${studentCount} students: ${wholeEach} each (//), ${exactShare} exact (/), and 0 left over (%).`
+          : `${studentCount} students get ${wholeEach} whole cookie(s) each (//), with ${leftovers} left over in the jar (%). Exact split is ${exactShare} (/).`
       }
       previewCode={`${totalCookies} / ${studentCount}   # -> ${exactShare}\n${totalCookies} // ${studentCount}  # -> ${wholeEach}\n${totalCookies} % ${studentCount}   # -> ${leftovers}`}
     >
@@ -815,7 +815,7 @@ function ThresholdGaugeScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Score Threshold Checker"
+      tag="Pass / Fail Checker"
       compact={compact}
       onReset={() => {
         setExamScore(85);
@@ -833,7 +833,7 @@ function ThresholdGaugeScene({ compact }: { compact?: boolean }) {
           </label>
         </>
       }
-      ruleText={`At ${examScore} points (pass mark ${passingScore}), Passed is ${passed ? "True" : "False"} and Valid 0..100 is ${validRange ? "True" : "False"}.`}
+      ruleText={`Score is ${examScore} (pass mark is ${passingScore}). Passed is ${passed ? "True" : "False"}, and Valid Score (0–100) is ${validRange ? "True" : "False"}.`}
       previewCode={`exam_score >= ${passingScore} -> ${passed ? "True" : "False"}\n0 <= exam_score <= 100 -> ${validRange ? "True" : "False"}`}
     >
       <svg viewBox="0 0 640 165" className={SVG_FRAME_CLASS}>
@@ -893,7 +893,7 @@ function LogicGatesScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Rule Gates (and / or / not)"
+      tag="Logic Rules (and / or / not)"
       compact={compact}
       onReset={() => {
         setExamScore(85);
@@ -918,7 +918,7 @@ function LogicGatesScene({ compact }: { compact?: boolean }) {
           </Button>
         </>
       }
-      ruleText={`"and" needs BOTH True (${canTakeExam ? "True" : "False"}), "or" needs ANY ONE True (${getsDiscount ? "True" : "False"}), and "not" flips locked=${isAccountLocked ? "True" : "False"} to ${canLogin ? "True" : "False"}.`}
+      ruleText={`"and" needs BOTH to be True (${canTakeExam ? "True" : "False"}). "or" needs AT LEAST ONE True (${getsDiscount ? "True" : "False"}). "not" flips locked=${isAccountLocked ? "True" : "False"} to ${canLogin ? "True" : "False"}.`}
       previewCode={`can_take_exam = ${canTakeExam ? "True" : "False"}\ngets_discount = ${getsDiscount ? "True" : "False"}\ncan_login     = ${canLogin ? "True" : "False"}`}
     >
       <svg viewBox="0 0 640 165" className={SVG_FRAME_CLASS}>
@@ -992,7 +992,7 @@ function WaterfallScene({ mode, compact }: { mode: "grade" | "thermostat"; compa
 
   return (
     <SceneFrame
-      tag={mode === "grade" ? "Interactive Grade Waterfall" : "Interactive Smart Thermostat"}
+      tag={mode === "grade" ? "Grade Checker" : "Smart Thermostat"}
       compact={compact}
       onReset={() => setVal(defaultVal)}
       controls={
@@ -1015,7 +1015,7 @@ function WaterfallScene({ mode, compact }: { mode: "grade" | "thermostat"; compa
           ))}
         </>
       }
-      ruleText={`Checking top-to-bottom at ${val}${mode === "thermostat" ? "°C" : ""}, "${matched.label}" matches first, runs "${matched.result}", and skips branches below.`}
+      ruleText={`Python checks top-to-bottom at ${val}${mode === "thermostat" ? "°C" : ""}. "${matched.label}" matches first, runs "${matched.result}", and skips the rest.`}
       previewCode={`${mode === "grade" ? "score" : "temperature"} = ${val}\n# -> ${matched.result}`}
     >
       <svg viewBox="0 0 640 175" className={SVG_FRAME_CLASS}>
@@ -1068,7 +1068,7 @@ function OrderScreenScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Pickup Screen Checker"
+      tag="Order Status Checker"
       compact={compact}
       onReset={() => setStatus("ready")}
       controls={
@@ -1081,7 +1081,7 @@ function OrderScreenScene({ compact }: { compact?: boolean }) {
           ))}
         </>
       }
-      ruleText={`Use == (not =) to ask a Yes/No comparison, and end every if line with a colon (:). Currently order_status == "ready" is ${isReady ? "True" : "False"}.`}
+      ruleText={`Use == (not =) to compare two values, and end every if line with a colon (:). Right now, order_status == "ready" is ${isReady ? "True" : "False"}.`}
       previewCode={`order_status = "${status}"\nif order_status == "ready":  # ${isReady ? "True" : "False"}`}
     >
       <svg viewBox="0 0 640 155" className={SVG_FRAME_CLASS}>
@@ -1115,7 +1115,7 @@ function LoopScaleScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Loop Scaling Comparison"
+      tag="Manual vs Loop"
       compact={compact}
       onReset={() => setDays(5)}
       controls={
@@ -1128,7 +1128,7 @@ function LoopScaleScene({ compact }: { compact?: boolean }) {
           ))}
         </>
       }
-      ruleText={`Repeating ${days} reminders manually takes ${days} separate lines, while one loop handles all ${days} days in just 2 lines.`}
+      ruleText={`Writing ${days} reminders by hand takes ${days} separate lines. One for loop handles all ${days} days in just 2 lines.`}
       previewCode={`for day in range(1, ${days + 1}):\n    print("Day", day)`}
     >
       <svg viewBox="0 0 640 165" className={SVG_FRAME_CLASS}>
@@ -1166,7 +1166,7 @@ function AccumulatorScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Cash Drawer Accumulator"
+      tag="Running Total"
       compact={compact}
       onReset={() => setStep(0)}
       controls={
@@ -1233,7 +1233,7 @@ function CountdownScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Rocket Countdown"
+      tag="Rocket Countdown"
       compact={compact}
       onReset={() => setCount(startCount)}
       controls={
@@ -1298,7 +1298,7 @@ function ConveyorScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Conveyor Belt Scanner"
+      tag="Conveyor Belt (break vs continue)"
       compact={compact}
       onReset={() => setMode("continue")}
       controls={
@@ -1363,7 +1363,7 @@ function BasketIndexScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Fruit Basket Indexing"
+      tag="List Positions (Indexing)"
       compact={compact}
       onReset={() => {
         setSelectedIdx(2);
@@ -1429,7 +1429,7 @@ function SliceWindowScene({ mode, compact }: { mode: "scores5" | "scores4"; comp
 
   return (
     <SceneFrame
-      tag="Interactive Slice Range Window"
+      tag="List Slicing"
       compact={compact}
       onReset={() => {
         setStart(1);
@@ -1501,7 +1501,7 @@ function FilterFunnelScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Honor-Roll Filter"
+      tag="Score Filter"
       compact={compact}
       onReset={() => setThreshold(85)}
       controls={
@@ -1556,7 +1556,7 @@ function DictProfileScene({ mode, compact }: { mode: "mina" | "sam"; compact?: b
 
   return (
     <SceneFrame
-      tag="Interactive Dictionary Key Lookup"
+      tag="Dictionary Lookup"
       compact={compact}
       onReset={() => {
         setSelectedKey(mode === "mina" ? "email" : "role");
@@ -1633,7 +1633,7 @@ function CafeMenuScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Café Menu Board"
+      tag="Café Menu Loop"
       compact={compact}
       onReset={() => setViewMode("items")}
       controls={
@@ -1701,7 +1701,7 @@ function FunctionMachineScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Discount Function Machine"
+      tag="Discount Machine"
       compact={compact}
       onReset={() => {
         setPrice(80);
@@ -1758,7 +1758,7 @@ function ReturnVsPrintScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive print() vs return Comparison"
+      tag="print() vs return"
       compact={compact}
       onReset={() => {
         setA(3);
@@ -1833,7 +1833,7 @@ function ScopeBadgeScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Default Role & Local Scope Wall"
+      tag="Default Value & Scope"
       compact={compact}
       onReset={() => {
         setName("Sokha");
@@ -1858,7 +1858,7 @@ function ScopeBadgeScene({ compact }: { compact?: boolean }) {
           </Button>
         </>
       }
-      ruleText={`When role is skipped, Python fills in "Student". Helper variable message exists only inside greet() and cannot be read outside.`}
+      ruleText={`If you leave out role, Python uses "Student" by default. The message variable stays inside greet() and cannot be read outside.`}
       previewCode={customRole ? `greet("${name}", role="${customRole}") -> "${badgeText}"` : `greet("${name}") -> "${badgeText}"`}
     >
       <svg viewBox="0 0 640 165" className={SVG_FRAME_CLASS}>
@@ -1899,7 +1899,7 @@ function TryExceptShieldScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Error Shield Simulator"
+      tag="Error Shield (try / except)"
       compact={compact}
       onReset={() => setIdx(0)}
       controls={
@@ -1956,7 +1956,7 @@ function BlueprintInstancesScene({ mode, compact }: { mode: "dog" | "book"; comp
 
   return (
     <SceneFrame
-      tag="Interactive Blueprint vs Object Copies"
+      tag="Class Blueprint vs Objects"
       compact={compact}
       onReset={() => setCount(2)}
       controls={
@@ -2021,7 +2021,7 @@ function IndependentObjectsScene({
 
   return (
     <SceneFrame
-      tag="Interactive Independent Objects & self Spotlight"
+      tag="Objects & self"
       compact={compact}
       onReset={() => {
         setVal1(mode === "student" ? 85 : 0);
@@ -2125,7 +2125,7 @@ function BankAccountScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive PyBank Account & __str__"
+      tag="Bank Account & __str__"
       compact={compact}
       onReset={() => {
         setBalance(100);
@@ -2175,7 +2175,7 @@ function InheritanceScene({ compact }: { compact?: boolean }) {
 
   return (
     <SceneFrame
-      tag="Interactive Parent -> Child Inheritance"
+      tag="Class Inheritance"
       compact={compact}
       onReset={() => setMedal("Gold")}
       controls={
@@ -2188,7 +2188,7 @@ function InheritanceScene({ compact }: { compact?: boolean }) {
           ))}
         </>
       }
-      ruleText={`HonorStudent automatically inherits Student's __str__ and attributes via super().__init__(), adding only badge() and ${medal} medal.`}
+      ruleText={`HonorStudent copies everything from Student using super().__init__() and adds its own badge() method with the ${medal} medal.`}
       previewCode={`student2.badge() -> "★ Mina — ${medal} Medal"`}
     >
       <svg viewBox="0 0 640 165" className={SVG_FRAME_CLASS}>
