@@ -133,7 +133,7 @@ export function KhmerVideoPlayer({
               </span>
               <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground/75">
                 <Clock className="size-3 text-indigo-500" />
-                {video.durationLabel} • 1080p MP4
+                {video.durationLabel} • HD MP4
               </span>
             </div>
 
