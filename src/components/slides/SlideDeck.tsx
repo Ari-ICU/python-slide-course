@@ -306,12 +306,12 @@ export function SlideDeck() {
                       variant="ghost"
                       size="sm"
                       onClick={() => setVideoDialogOpen(true)}
-                      className="text-indigo-700 hover:bg-indigo-500/10 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-200"
+                      className="text-foreground/85 hover:bg-muted hover:text-foreground"
                     />
                   }
                 >
-                  <Film />
-                  <span className="hidden sm:inline">វីដេអូខ្មែរ</span>
+                  <Film className="text-blue-600 dark:text-blue-400" />
+                  <span className="hidden sm:inline">Khmer Video</span>
                 </TooltipTrigger>
                 <TooltipContent>Watch Khmer Module Video (V)</TooltipContent>
               </Tooltip>

@@ -227,7 +227,7 @@ export function ModuleIntroSlide({
             onClick={onStartModule}
             className="shrink-0 gap-1.5 bg-blue-600 px-4 text-white shadow-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
           >
-            Start Real-World Cases
+            Start Module
             <ArrowRight className="size-3.5" />
           </Button>
         )}
