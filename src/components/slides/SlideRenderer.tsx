@@ -21,12 +21,14 @@ import { CollectionVisual } from "@/components/slides/CollectionVisual";
 import { ExerciseLab } from "@/components/slides/ExerciseLab";
 import { IdeVisualBreakdown } from "@/components/slides/IdeVisualBreakdown";
 import { InstallPythonGuide } from "@/components/slides/InstallPythonGuide";
+import { KhmerVideoPlayer } from "@/components/slides/KhmerVideoPlayer";
 import { ModuleIntroSlide } from "@/components/slides/ModuleIntroSlide";
 import { QuizBlock } from "@/components/slides/QuizBlock";
 import { RealCaseSlide } from "@/components/slides/RealCaseSlide";
 import { RichText } from "@/components/slides/RichText";
 import { StepTracer } from "@/components/slides/StepTracer";
 import { SyntaxAnatomy } from "@/components/slides/SyntaxAnatomy";
+import { KHMER_MODULE_VIDEOS } from "@/data/khmer-videos";
 import type { AccentTone, SlideData } from "@/data/slides";
 import { highlightPythonLine } from "@/lib/py-highlight";
 import { cn } from "@/lib/utils";
@@ -170,6 +172,10 @@ export function SlideRenderer({
           </div>
         </div>
 
+        {!isPrint && KHMER_MODULE_VIDEOS.intro && (
+          <KhmerVideoPlayer video={KHMER_MODULE_VIDEOS.intro} />
+        )}
+
         {/* 6-Module Course Roadmap */}
         <div className="space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -229,6 +235,8 @@ export function SlideRenderer({
       {slide.layout === "module-intro" && slide.moduleIntro && (
         <ModuleIntroSlide
           intro={slide.moduleIntro}
+          moduleId={slide.moduleId}
+          isPrint={isPrint}
           onStartModule={!isPrint ? onNextSlide : undefined}
         />
       )}

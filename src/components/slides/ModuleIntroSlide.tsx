@@ -3,7 +3,9 @@
 import React from "react";
 import { ArrowRight, BookOpen, Target, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { KhmerVideoPlayer } from "@/components/slides/KhmerVideoPlayer";
 import { RichText } from "@/components/slides/RichText";
+import { KHMER_MODULE_VIDEOS } from "@/data/khmer-videos";
 import type { AccentTone, ModuleIntroConfig } from "@/data/slides";
 import { cn } from "@/lib/utils";
 
@@ -69,15 +71,23 @@ const TONE: Record<
 
 interface ModuleIntroSlideProps {
   intro: ModuleIntroConfig;
+  moduleId?: string;
+  isPrint?: boolean;
   onStartModule?: () => void;
 }
 
 export function ModuleIntroSlide({
   intro,
+  moduleId,
+  isPrint = false,
   onStartModule,
 }: ModuleIntroSlideProps) {
+  const khmerVideo = moduleId ? KHMER_MODULE_VIDEOS[moduleId] : undefined;
+
   return (
     <div className="flex flex-col gap-5">
+      {!isPrint && khmerVideo && <KhmerVideoPlayer video={khmerVideo} />}
+
       {/* ── Goal & Why It Matters ───────────────────────────── */}
       <div className="grid gap-3 md:grid-cols-2">
         {/* Module Goal */}
