@@ -20,6 +20,7 @@ import { CodePlayground } from "@/components/slides/CodePlayground";
 import { CollectionVisual } from "@/components/slides/CollectionVisual";
 import { ExerciseLab } from "@/components/slides/ExerciseLab";
 import { IdeVisualBreakdown } from "@/components/slides/IdeVisualBreakdown";
+import { InstallPythonGuide } from "@/components/slides/InstallPythonGuide";
 import { ModuleIntroSlide } from "@/components/slides/ModuleIntroSlide";
 import { QuizBlock } from "@/components/slides/QuizBlock";
 import { RealCaseSlide } from "@/components/slides/RealCaseSlide";
@@ -246,6 +247,11 @@ export function SlideRenderer({
           title={slide.syntaxAnatomy.title}
           parts={slide.syntaxAnatomy.parts}
         />
+      )}
+
+      {/* Layout: install-guide */}
+      {slide.layout === "install-guide" && (
+        <InstallPythonGuide onNextSlide={!isPrint ? onNextSlide : undefined} />
       )}
 
       {/* Layout: ide-tour */}

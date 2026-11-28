@@ -7,6 +7,7 @@ export type AccentTone = "blue" | "amber" | "emerald" | "purple" | "red";
 
 export type SlideLayout =
   | "hero"
+  | "install-guide"
   | "ide-tour"
   | "module-intro"
   | "real-case"
@@ -178,51 +179,16 @@ const BASE_SLIDES: SlideData[] = [
   {
     id: "install-python",
     moduleId: "intro",
-    layout: "concept-flow",
-    badge: "Module 00 • Setup",
-    title: "Installing Python on Your Computer",
-    lead: "Before writing any code you need Python installed. Pick your OS and follow the 3 steps below — it takes about 5 minutes.",
-    analogy: {
-      title: "Think of it like installing an app",
-      text: "Python is a program your computer runs. Just like installing Chrome or VS Code, you download the installer, run it, and your machine is ready.",
-    },
-    flowSteps: [
-      {
-        step: "1",
-        title: "Download the Installer",
-        desc: "Go to **python.org/downloads** and click the big yellow button. It auto-detects Windows or macOS.",
-        tone: "blue",
-      },
-      {
-        step: "2",
-        title: "Run the Installer",
-        desc: "**Windows:** tick ✅ 'Add Python to PATH' before clicking Install. **macOS:** open the `.pkg` file and follow the prompts.",
-        tone: "amber",
-      },
-      {
-        step: "3",
-        title: "Verify It Works",
-        desc: "Open Terminal (macOS) or Command Prompt (Windows) and type `python --version`. You should see something like `Python 3.12.x`.",
-        tone: "emerald",
-      },
-    ],
-    codeBlock: {
-      title: "Quick Check in Terminal",
-      code: `# Type this in Terminal (macOS) or Command Prompt (Windows):
-# python --version
-#
-# You should see:
-# Python 3.12.x   ← any 3.x version is fine
-#
-# If you see "command not found", re-run the installer
-# and make sure "Add to PATH" is checked.`,
-    },
+    layout: "install-guide",
+    badge: "Module 00 • Quick Setup",
+    title: "Install Python (Windows & macOS)",
+    lead: "Pick your laptop OS below, follow the 3 quick steps, and copy the terminal command to verify Python 3 is ready.",
     notes: {
       duration: "3 min",
-      goal: "Make sure every student has Python installed before writing any code.",
-      say: "Walk through python.org/downloads together. On Windows, emphasise the 'Add to PATH' checkbox — missing it is the #1 install problem.",
-      ask: "Who already has Python installed? Type python --version in your terminal and tell me what version you see.",
-      watchOut: "macOS ships with Python 2 on older systems. Students must install Python 3 from python.org, not use the built-in one.",
+      goal: "Help every Windows and macOS student install and verify Python 3 cleanly.",
+      say: "Switch between the Windows and macOS tabs live on screen. Emphasise ticking 'Add python.exe to PATH' on Windows, and using `python3 --version` on macOS.",
+      ask: "Run the check command in your Terminal or Command Prompt — what Python 3 version number do you see?",
+      watchOut: "Windows students often forget 'Add python.exe to PATH'; macOS students often type `python` instead of `python3`.",
     },
   },
   {
