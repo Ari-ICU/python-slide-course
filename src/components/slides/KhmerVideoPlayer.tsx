@@ -278,7 +278,7 @@ export function KhmerVideoPlayer({
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex max-h-[310px] flex-col gap-1.5 overflow-y-auto pr-1">
                     {video.chapters.map((ch, idx) => {
                       const isCurrent = idx === activeChapterIdx;
                       return (

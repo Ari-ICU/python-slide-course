@@ -210,6 +210,7 @@ export function KhmerVideosWorkspace() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playerSectionRef = useRef<HTMLDivElement | null>(null);
   const slideCompanionRef = useRef<HTMLDivElement | null>(null);
+  const chaptersContainerRef = useRef<HTMLDivElement | null>(null);
   const transcriptContainerRef = useRef<HTMLDivElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
   const pendingAutoPlayRef = useRef<boolean>(false);
@@ -264,6 +265,14 @@ export function KhmerVideosWorkspace() {
     () =>
       Object.values(KHMER_MODULE_VIDEOS).reduce(
         (acc, v) => acc + v.durationSec,
+        0
+      ),
+    []
+  );
+  const totalCourseChapters = useMemo(
+    () =>
+      Object.values(KHMER_MODULE_VIDEOS).reduce(
+        (acc, v) => acc + v.chapters.length,
         0
       ),
     []
@@ -562,6 +571,25 @@ export function KhmerVideosWorkspace() {
         c.text.toLowerCase().includes(q) || c.timeLabel.toLowerCase().includes(q)
     );
   }, [cues, transcriptQuery]);
+
+  // Keep active slide chapter gently visible inside the chapters scroll box
+  useEffect(() => {
+    if (studyTab !== "chapters" || theater) return;
+    const container = chaptersContainerRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector<HTMLElement>(
+      `[data-chapter-idx="${activeChapterIdx}"]`
+    );
+    if (!activeEl) return;
+
+    const top = activeEl.offsetTop - container.offsetTop;
+    const targetScroll =
+      top - container.clientHeight / 2 + activeEl.clientHeight / 2;
+    container.scrollTo({
+      top: Math.max(0, targetScroll),
+      behavior: "smooth",
+    });
+  }, [activeChapterIdx, studyTab, theater]);
 
   // Keep active transcript line gently visible inside the transcript scroll box
   useEffect(() => {
@@ -966,8 +994,8 @@ export function KhmerVideosWorkspace() {
                     វីដេអូមេរៀនជាភាសាខ្មែរ • Khmer Video & Slide Studio
                   </Badge>
                   <span className="text-xs font-medium text-muted-foreground">
-                    7 Modules • 35 Chapters • 56 Synced Interactive Slides • ~
-                    {totalCourseMinutes} min HD
+                    7 Modules • {totalCourseChapters} Slide-by-Slide Chapters • ~
+                    {totalCourseMinutes} min Full-HD
                   </span>
                 </div>
                 <h1 className="font-heading text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
@@ -1493,11 +1521,12 @@ export function KhmerVideosWorkspace() {
 
               {studyTab === "chapters" ? (
                 <div
+                  ref={chaptersContainerRef}
                   className={cn(
                     "p-3.5",
                     theater
                       ? "grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
-                      : "flex flex-col gap-2"
+                      : "flex max-h-[465px] flex-col gap-2 overflow-y-auto"
                   )}
                 >
                   {video.chapters.map((ch, idx) => {
@@ -1515,6 +1544,7 @@ export function KhmerVideosWorkspace() {
                     return (
                       <div
                         key={ch.title}
+                        data-chapter-idx={idx}
                         className={cn(
                           "flex flex-col gap-1.5 rounded-xl border p-3 transition-all",
                           isCurrent
