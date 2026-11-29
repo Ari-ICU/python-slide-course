@@ -72,6 +72,8 @@ const TONE: Record<
 interface ModuleIntroSlideProps {
   intro: ModuleIntroConfig;
   moduleId?: string;
+  slideNumber?: number;
+  hideVideo?: boolean;
   isPrint?: boolean;
   onStartModule?: () => void;
 }
@@ -79,6 +81,8 @@ interface ModuleIntroSlideProps {
 export function ModuleIntroSlide({
   intro,
   moduleId,
+  slideNumber,
+  hideVideo = false,
   isPrint = false,
   onStartModule,
 }: ModuleIntroSlideProps) {
@@ -86,7 +90,9 @@ export function ModuleIntroSlide({
 
   return (
     <div className="flex flex-col gap-5">
-      {!isPrint && khmerVideo && <KhmerVideoPlayer video={khmerVideo} />}
+      {!isPrint && !hideVideo && khmerVideo && (
+        <KhmerVideoPlayer video={khmerVideo} slideNumber={slideNumber} />
+      )}
 
       {/* ── Goal & Why It Matters ───────────────────────────── */}
       <div className="grid gap-3 md:grid-cols-2">

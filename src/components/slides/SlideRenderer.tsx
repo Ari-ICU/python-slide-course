@@ -30,7 +30,9 @@ import { StepTracer } from "@/components/slides/StepTracer";
 import { SyntaxAnatomy } from "@/components/slides/SyntaxAnatomy";
 import { KHMER_MODULE_VIDEOS } from "@/data/khmer-videos";
 import type { AccentTone, SlideData } from "@/data/slides";
+import { savePendingVideoTarget } from "@/lib/course-storage";
 import { highlightPythonLine } from "@/lib/py-highlight";
+import { getVideoMatchForSlide } from "@/lib/video-slide-sync";
 import { cn } from "@/lib/utils";
 
 const TONE_STYLES: Record<
@@ -82,6 +84,8 @@ const MODULE_MAP: Record<string, string> = {
 
 interface SlideRendererProps {
   slide: SlideData;
+  slideNumber?: number;
+  embeddedInVideoStudio?: boolean;
   onStartCourse?: () => void;
   onJumpModule?: (moduleId: string) => void;
   onNextSlide?: () => void;
@@ -90,11 +94,15 @@ interface SlideRendererProps {
 
 export function SlideRenderer({
   slide,
+  slideNumber,
+  embeddedInVideoStudio = false,
   onStartCourse,
   onJumpModule,
   onNextSlide,
   isPrint = false,
 }: SlideRendererProps) {
+  const videoMatch = getVideoMatchForSlide(slide, slideNumber);
+
   if (slide.layout === "hero") {
     return (
       <div className="flex flex-col gap-6 py-2">
@@ -116,7 +124,7 @@ export function SlideRenderer({
               {slide.subtitle}
             </p>
 
-            {!isPrint && onStartCourse && (
+            {!isPrint && !embeddedInVideoStudio && onStartCourse && (
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button
                   type="button"
@@ -128,7 +136,16 @@ export function SlideRenderer({
                   <ArrowRight />
                 </Button>
                 <Link
-                  href="/videos"
+                  href="/videos/#intro"
+                  onClick={() =>
+                    savePendingVideoTarget({
+                      moduleId: "intro",
+                      chapterIdx: 0,
+                      seekSec: 0,
+                      slideNumber: 1,
+                      autoPlay: false,
+                    })
+                  }
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
                     "px-4"
@@ -138,7 +155,7 @@ export function SlideRenderer({
                   Khmer Videos
                 </Link>
                 <Link
-                  href="/scratchpad"
+                  href="/scratchpad/"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
                     "px-4"
@@ -182,8 +199,11 @@ export function SlideRenderer({
           </div>
         </div>
 
-        {!isPrint && KHMER_MODULE_VIDEOS.intro && (
-          <KhmerVideoPlayer video={KHMER_MODULE_VIDEOS.intro} />
+        {!isPrint && !embeddedInVideoStudio && KHMER_MODULE_VIDEOS.intro && (
+          <KhmerVideoPlayer
+            video={KHMER_MODULE_VIDEOS.intro}
+            slideNumber={videoMatch.slideNumber}
+          />
         )}
 
         {/* 6-Module Course Roadmap */}
@@ -225,11 +245,36 @@ export function SlideRenderer({
     <div className="flex flex-col gap-5">
       {/* Unified Slide Header */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="px-2.5 py-0.5 text-xs font-semibold">
-            {slide.badge}
-          </Badge>
-          <span className="text-xs font-medium text-muted-foreground">~{slide.notes.duration}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary" className="px-2.5 py-0.5 text-xs font-semibold">
+              {slide.badge}
+            </Badge>
+            <span className="text-xs font-medium text-muted-foreground">~{slide.notes.duration}</span>
+          </div>
+
+          {!isPrint && !embeddedInVideoStudio && slide.layout !== "module-intro" && (
+            <Link
+              href={videoMatch.href}
+              onClick={() =>
+                savePendingVideoTarget({
+                  moduleId: videoMatch.moduleId,
+                  chapterIdx: videoMatch.chapterIdx,
+                  seekSec: videoMatch.chapter.start,
+                  slideNumber: videoMatch.slideNumber,
+                  autoPlay: true,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/[0.08] px-3 py-1 text-xs font-semibold text-blue-700 transition-colors hover:border-blue-500/60 hover:bg-blue-500/[0.15] dark:text-blue-300"
+              title={`Watch Khmer Video Explanation — ${videoMatch.chapter.title} (${videoMatch.chapter.timeLabel})`}
+            >
+              <Play className="size-3 fill-current" />
+              <span>វីដេអូខ្មែរ៖ {videoMatch.chapter.title}</span>
+              <span className="rounded bg-blue-600/15 px-1.5 py-0.2 font-mono text-[10.5px] font-bold">
+                {videoMatch.chapter.timeLabel}
+              </span>
+            </Link>
+          )}
         </div>
         <h2 className="font-heading text-2xl font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-[2.1rem] leading-[1.15]">
           {slide.title}
@@ -246,6 +291,8 @@ export function SlideRenderer({
         <ModuleIntroSlide
           intro={slide.moduleIntro}
           moduleId={slide.moduleId}
+          slideNumber={videoMatch.slideNumber}
+          hideVideo={embeddedInVideoStudio}
           isPrint={isPrint}
           onStartModule={!isPrint ? onNextSlide : undefined}
         />

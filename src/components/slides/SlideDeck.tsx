@@ -43,8 +43,10 @@ import {
   readLastSlideNumber,
   readStoredTheme,
   saveLastSlideNumber,
+  savePendingVideoTarget,
   saveThemePreference,
 } from "@/lib/course-storage";
+import { getVideoMatchForSlide } from "@/lib/video-slide-sync";
 import { cn } from "@/lib/utils";
 import { MODULES, SLIDES } from "@/data/slides";
 
@@ -60,6 +62,7 @@ export function SlideDeck() {
 
   const slide = SLIDES[currentIdx] || SLIDES[0];
   const currentModule = MODULES.find((m) => m.id === slide.moduleId) || MODULES[0];
+  const currentVideoMatch = getVideoMatchForSlide(slide, currentIdx + 1);
   const progressPct = Math.round(((currentIdx + 1) / SLIDES.length) * 100);
 
   const goToSlide = useCallback((nextIdx: number) => {
@@ -115,8 +118,22 @@ export function SlideDeck() {
       document.documentElement.classList.toggle("dark", dark);
       setIsDark(dark);
     });
-    return () => cancelAnimationFrame(raf);
-  }, []);
+
+    const onHashChange = () => {
+      const m = window.location.hash.match(/^#slide-(\d+)$/);
+      if (!m) return;
+      const idx = parseInt(m[1], 10) - 1;
+      if (idx >= 0 && idx < SLIDES.length) {
+        goToSlide(idx);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [goToSlide]);
 
   // Update URL hash and remembered slide when slide changes
   useEffect(() => {
@@ -182,12 +199,18 @@ export function SlideDeck() {
         setOverviewOpen((o) => !o);
       } else if (e.key === "v" || e.key === "V") {
         e.preventDefault();
-        saveLastSlideNumber(currentIdx + 1);
-        router.push(`/videos#${currentModule.id}`);
+        savePendingVideoTarget({
+          moduleId: currentVideoMatch.moduleId,
+          chapterIdx: currentVideoMatch.chapterIdx,
+          seekSec: currentVideoMatch.chapter.start,
+          slideNumber: currentIdx + 1,
+          autoPlay: false,
+        });
+        router.push(currentVideoMatch.href);
       } else if (e.key === "p" || e.key === "P") {
         e.preventDefault();
         saveLastSlideNumber(currentIdx + 1);
-        router.push("/scratchpad");
+        router.push("/scratchpad/");
       } else if (e.key === "t" || e.key === "T") {
         e.preventDefault();
         toggleTheme();
@@ -201,7 +224,7 @@ export function SlideDeck() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     currentIdx,
-    currentModule.id,
+    currentVideoMatch,
     goToSlide,
     overviewOpen,
     router,
@@ -301,8 +324,16 @@ export function SlideDeck() {
                 <TooltipTrigger
                   render={
                     <Link
-                      href={`/videos#${currentModule.id}`}
-                      onClick={() => saveLastSlideNumber(currentIdx + 1)}
+                      href={currentVideoMatch.href}
+                      onClick={() =>
+                        savePendingVideoTarget({
+                          moduleId: currentVideoMatch.moduleId,
+                          chapterIdx: currentVideoMatch.chapterIdx,
+                          seekSec: currentVideoMatch.chapter.start,
+                          slideNumber: currentIdx + 1,
+                          autoPlay: false,
+                        })
+                      }
                       className={cn(
                         buttonVariants({ variant: "ghost", size: "sm" })
                       )}
@@ -312,14 +343,16 @@ export function SlideDeck() {
                   <Film className="text-blue-600 dark:text-blue-400" />
                   <span className="hidden sm:inline">Khmer Videos</span>
                 </TooltipTrigger>
-                <TooltipContent>Open Khmer Video Lessons Page (V)</TooltipContent>
+                <TooltipContent>
+                  Watch Khmer Video — {currentVideoMatch.chapter.title} (V)
+                </TooltipContent>
               </Tooltip>
 
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <Link
-                      href="/scratchpad"
+                      href="/scratchpad/"
                       onClick={() => saveLastSlideNumber(currentIdx + 1)}
                       className={cn(
                         buttonVariants({ variant: "ghost", size: "sm" })
@@ -431,6 +464,7 @@ export function SlideDeck() {
                 >
                   <SlideRenderer
                     slide={slide}
+                    slideNumber={currentIdx + 1}
                     onStartCourse={() => goToSlide(1)}
                     onJumpModule={jumpToModule}
                     onNextSlide={() => goToSlide(currentIdx + 1)}

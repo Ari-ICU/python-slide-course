@@ -8,12 +8,22 @@ const LAST_SLIDE_KEY = "python-course-last-slide";
 const IDE_WORKSPACE_KEY = "python-course-ide-workspace-v1";
 const WATCHED_VIDEOS_KEY = "python-course-watched-videos-v1";
 const VIDEO_PREFS_KEY = "python-course-video-prefs-v1";
+const PENDING_VIDEO_TARGET_KEY = "python-course-pending-video-target-v1";
 
 export interface VideoStudioPrefs {
   lastModuleId: string;
   speed: number;
   autoAdvance: boolean;
   theater: boolean;
+  syncSlides?: boolean;
+}
+
+export interface PendingVideoTarget {
+  moduleId: string;
+  chapterIdx: number;
+  seekSec: number;
+  slideNumber: number;
+  autoPlay?: boolean;
 }
 
 export interface IdeFile {
@@ -153,5 +163,40 @@ export function saveVideoStudioPrefs(prefs: VideoStudioPrefs): void {
     window.localStorage.setItem(VIDEO_PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Ignore storage quota / privacy mode errors
+  }
+}
+
+export function savePendingVideoTarget(target: PendingVideoTarget): void {
+  try {
+    window.sessionStorage.setItem(
+      PENDING_VIDEO_TARGET_KEY,
+      JSON.stringify(target)
+    );
+    if (target.slideNumber >= 1) {
+      saveLastSlideNumber(target.slideNumber);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function consumePendingVideoTarget(): PendingVideoTarget | null {
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_VIDEO_TARGET_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(PENDING_VIDEO_TARGET_KEY);
+    const parsed = JSON.parse(raw) as Partial<PendingVideoTarget>;
+    if (!parsed || typeof parsed.moduleId !== "string") return null;
+    return {
+      moduleId: parsed.moduleId,
+      chapterIdx:
+        typeof parsed.chapterIdx === "number" ? parsed.chapterIdx : 0,
+      seekSec: typeof parsed.seekSec === "number" ? parsed.seekSec : 0,
+      slideNumber:
+        typeof parsed.slideNumber === "number" ? parsed.slideNumber : 1,
+      autoPlay: Boolean(parsed.autoPlay),
+    };
+  } catch {
+    return null;
   }
 }

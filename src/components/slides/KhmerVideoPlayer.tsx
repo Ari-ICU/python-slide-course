@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { KhmerModuleVideo } from "@/data/khmer-videos";
+import { savePendingVideoTarget } from "@/lib/course-storage";
 import { cn } from "@/lib/utils";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -22,11 +23,13 @@ const SPEEDS = [0.9, 1, 1.25, 1.5] as const;
 interface KhmerVideoPlayerProps {
   video: KhmerModuleVideo;
   defaultExpanded?: boolean;
+  slideNumber?: number;
 }
 
 export function KhmerVideoPlayer({
   video,
   defaultExpanded = false,
+  slideNumber = 1,
 }: KhmerVideoPlayerProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
@@ -168,7 +171,21 @@ export function KhmerVideoPlayer({
         {/* Right Controls */}
         <div className="flex shrink-0 items-center gap-2">
           <Link
-            href={`/videos#${video.moduleId}`}
+            href={`/videos/#${video.moduleId}`}
+            onClick={() => {
+              const currentSec =
+                videoRef.current?.currentTime ??
+                video.chapters[activeChapterIdx]?.start ??
+                0;
+              videoRef.current?.pause();
+              savePendingVideoTarget({
+                moduleId: video.moduleId,
+                chapterIdx: activeChapterIdx,
+                seekSec: currentSec,
+                slideNumber,
+                autoPlay: expanded,
+              });
+            }}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
               "gap-1.5 text-xs"
@@ -234,6 +251,7 @@ export function KhmerVideoPlayer({
               <div className="flex flex-col justify-center lg:col-span-8">
                 <div className="overflow-hidden rounded-xl border border-border/80 bg-slate-950 shadow-sm">
                   <video
+                    key={fullVideoUrl}
                     ref={videoRef}
                     controls
                     playsInline

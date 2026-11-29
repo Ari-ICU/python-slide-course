@@ -444,7 +444,7 @@ export function ScratchpadWorkspace() {
               <TooltipTrigger
                 render={
                   <Link
-                    href="/videos"
+                    href="/videos/"
                     className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
                   />
                 }
