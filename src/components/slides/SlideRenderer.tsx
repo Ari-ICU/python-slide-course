@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Code2,
+  Film,
   Layers,
   Lightbulb,
   Play,
@@ -126,6 +127,16 @@ export function SlideRenderer({
                   Start Course
                   <ArrowRight />
                 </Button>
+                <Link
+                  href="/videos"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "px-4"
+                  )}
+                >
+                  <Film className="text-blue-600 dark:text-blue-400" />
+                  Khmer Videos
+                </Link>
                 <Link
                   href="/scratchpad"
                   className={cn(

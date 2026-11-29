@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ChevronDown,
   ChevronUp,
   Clock,
   Download,
+  ExternalLink,
   Play,
   Volume2,
 } from "lucide-react";
@@ -165,6 +167,18 @@ export function KhmerVideoPlayer({
 
         {/* Right Controls */}
         <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href={`/videos#${video.moduleId}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "gap-1.5 text-xs"
+            )}
+            title="Open Full Khmer Video Studio Page"
+          >
+            <ExternalLink className="size-3.5 text-blue-600 dark:text-blue-400" />
+            <span className="hidden sm:inline">ទំព័រពេញ</span>
+          </Link>
+
           <a
             href={fullVideoUrl}
             download={`python-${video.moduleId}-khmer.mp4`}

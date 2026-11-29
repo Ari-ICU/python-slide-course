@@ -37,7 +37,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { InteractiveDotBackground } from "@/components/slides/InteractiveDotBackground";
-import { KhmerVideoDialog } from "@/components/slides/KhmerVideoDialog";
 import { OverviewDialog } from "@/components/slides/OverviewDialog";
 import { SlideRenderer } from "@/components/slides/SlideRenderer";
 import {
@@ -54,7 +53,6 @@ export function SlideDeck() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [direction, setDirection] = useState(1);
   const [overviewOpen, setOverviewOpen] = useState(false);
-  const [videoDialogOpen, setVideoDialogOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -172,11 +170,11 @@ export function SlideDeck() {
       if (isEditing || e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
-        if (overviewOpen || videoDialogOpen) return;
+        if (overviewOpen) return;
         e.preventDefault();
         goToSlide(currentIdx + 1);
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
-        if (overviewOpen || videoDialogOpen) return;
+        if (overviewOpen) return;
         e.preventDefault();
         goToSlide(currentIdx - 1);
       } else if (e.key === "o" || e.key === "O") {
@@ -184,7 +182,8 @@ export function SlideDeck() {
         setOverviewOpen((o) => !o);
       } else if (e.key === "v" || e.key === "V") {
         e.preventDefault();
-        setVideoDialogOpen((v) => !v);
+        saveLastSlideNumber(currentIdx + 1);
+        router.push(`/videos#${currentModule.id}`);
       } else if (e.key === "p" || e.key === "P") {
         e.preventDefault();
         saveLastSlideNumber(currentIdx + 1);
@@ -202,9 +201,9 @@ export function SlideDeck() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     currentIdx,
+    currentModule.id,
     goToSlide,
     overviewOpen,
-    videoDialogOpen,
     router,
     toggleTheme,
     toggleFullscreen,
@@ -301,19 +300,19 @@ export function SlideDeck() {
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setVideoDialogOpen(true)}
-                      className="text-foreground/85 hover:bg-muted hover:text-foreground"
+                    <Link
+                      href={`/videos#${currentModule.id}`}
+                      onClick={() => saveLastSlideNumber(currentIdx + 1)}
+                      className={cn(
+                        buttonVariants({ variant: "ghost", size: "sm" })
+                      )}
                     />
                   }
                 >
                   <Film className="text-blue-600 dark:text-blue-400" />
-                  <span className="hidden sm:inline">Khmer Video</span>
+                  <span className="hidden sm:inline">Khmer Videos</span>
                 </TooltipTrigger>
-                <TooltipContent>Watch Khmer Module Video (V)</TooltipContent>
+                <TooltipContent>Open Khmer Video Lessons Page (V)</TooltipContent>
               </Tooltip>
 
               <Tooltip>
@@ -491,11 +490,6 @@ export function SlideDeck() {
           onOpenChange={setOverviewOpen}
           currentIdx={currentIdx}
           onSelectSlide={goToSlide}
-        />
-        <KhmerVideoDialog
-          open={videoDialogOpen}
-          onOpenChange={setVideoDialogOpen}
-          currentModuleId={currentModule.id}
         />
       </div>
 

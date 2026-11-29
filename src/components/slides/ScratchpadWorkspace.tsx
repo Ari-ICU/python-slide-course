@@ -12,6 +12,7 @@ import {
   Download,
   Eraser,
   FileCode2,
+  Film,
   Loader2,
   Moon,
   Play,
@@ -439,6 +440,21 @@ export function ScratchpadWorkspace() {
           </div>
 
           <div className="flex items-center gap-1.5">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
+                    href="/videos"
+                    className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                  />
+                }
+              >
+                <Film className="text-blue-600 dark:text-blue-400" />
+                <span className="hidden sm:inline">Khmer Videos</span>
+              </TooltipTrigger>
+              <TooltipContent>Open Khmer Video Lessons</TooltipContent>
+            </Tooltip>
+
             <Link
               href={backHref}
               className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
