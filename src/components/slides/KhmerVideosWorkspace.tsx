@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,11 +15,12 @@ import {
   Code2,
   Columns2,
   Download,
+  ExternalLink,
   FileText,
   Film,
   FlaskConical,
   HelpCircle,
-  Lightbulb,
+  Link2,
   ListVideo,
   Maximize2,
   Moon,
@@ -29,7 +31,6 @@ import {
   Search,
   Sparkles,
   Sun,
-  Target,
   Terminal,
   Volume2,
   X,
@@ -43,10 +44,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { InteractiveDotBackground } from "@/components/slides/InteractiveDotBackground";
-import { RichText } from "@/components/slides/RichText";
+import { SlideRenderer } from "@/components/slides/SlideRenderer";
 import { KHMER_MODULE_VIDEOS } from "@/data/khmer-videos";
 import { MODULES, SLIDES } from "@/data/slides";
 import {
+  consumePendingVideoTarget,
   readLastSlideNumber,
   readStoredTheme,
   readVideoStudioPrefs,
@@ -56,6 +58,11 @@ import {
   saveVideoStudioPrefs,
   saveWatchedVideos,
 } from "@/lib/course-storage";
+import {
+  getPrimarySlideForChapter,
+  getSlidesForChapter,
+  getVideoMatchForSlide,
+} from "@/lib/video-slide-sync";
 import { cn } from "@/lib/utils";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -169,11 +176,24 @@ function parseLocationTarget(): { moduleId: string | null; seekSec: number | nul
   return { moduleId: queryMod, seekSec: querySeek };
 }
 
+function findChapterIndexAtTime(moduleId: string, sec: number): number {
+  const v = KHMER_MODULE_VIDEOS[moduleId] ?? KHMER_MODULE_VIDEOS.intro;
+  let idx = 0;
+  for (let i = 0; i < v.chapters.length; i++) {
+    if (sec >= v.chapters[i].start - 0.25) {
+      idx = i;
+    }
+  }
+  return idx;
+}
+
 type StudyTab = "chapters" | "transcript";
 
 export function KhmerVideosWorkspace() {
   const [activeModuleId, setActiveModuleId] = useState<string>("intro");
   const [activeChapterIdx, setActiveChapterIdx] = useState<number>(0);
+  const [syncedSlideNumber, setSyncedSlideNumber] = useState<number>(1);
+  const [syncSlides, setSyncSlides] = useState<boolean>(true);
   const [studyTab, setStudyTab] = useState<StudyTab>("chapters");
   const [speed, setSpeed] = useState<number>(1);
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
@@ -186,10 +206,10 @@ export function KhmerVideosWorkspace() {
   const [cuesLoading, setCuesLoading] = useState<boolean>(false);
   const [transcriptQuery, setTranscriptQuery] = useState<string>("");
   const [isDark, setIsDark] = useState<boolean>(false);
-  const [lastSlide, setLastSlide] = useState<number | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playerSectionRef = useRef<HTMLDivElement | null>(null);
+  const slideCompanionRef = useRef<HTMLDivElement | null>(null);
   const transcriptContainerRef = useRef<HTMLDivElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
   const pendingAutoPlayRef = useRef<boolean>(false);
@@ -213,7 +233,7 @@ export function KhmerVideosWorkspace() {
   const fullPosterUrl = `${BASE_PATH}${video.posterSrc}`;
   const fullVttUrl = `${BASE_PATH}${video.vttSrc}`;
 
-  // Module curriculum & slide mapping from SLIDES
+  // Module slides & active synced slide
   const moduleSlides = useMemo(
     () =>
       SLIDES.map((s, idx) => ({ slide: s, slideNumber: idx + 1 })).filter(
@@ -222,17 +242,22 @@ export function KhmerVideosWorkspace() {
     [activeModule.id]
   );
 
-  const moduleStartSlide = moduleSlides[0]?.slideNumber ?? 1;
-  const moduleIntroConfig = useMemo(
-    () => moduleSlides.find((entry) => entry.slide.moduleIntro)?.slide.moduleIntro,
-    [moduleSlides]
-  );
-  const heroSlide = useMemo(
-    () =>
-      activeModule.id === "intro"
-        ? moduleSlides.find((entry) => entry.slide.layout === "hero")?.slide
-        : undefined,
-    [activeModule.id, moduleSlides]
+  const syncedSlide = useMemo(() => {
+    const candidate = SLIDES[syncedSlideNumber - 1];
+    if (candidate && candidate.moduleId === activeModule.id) {
+      return candidate;
+    }
+    return moduleSlides[0]?.slide ?? SLIDES[0];
+  }, [activeModule.id, moduleSlides, syncedSlideNumber]);
+
+  const effectiveSyncedSlideNumber = useMemo(() => {
+    const idx = SLIDES.findIndex((s) => s.id === syncedSlide.id);
+    return idx === -1 ? 1 : idx + 1;
+  }, [syncedSlide.id]);
+
+  const syncedSlideVideoMatch = useMemo(
+    () => getVideoMatchForSlide(syncedSlide, effectiveSyncedSlideNumber),
+    [effectiveSyncedSlideNumber, syncedSlide]
   );
 
   const totalCourseSeconds = useMemo(
@@ -247,7 +272,7 @@ export function KhmerVideosWorkspace() {
 
   const isCurrentWatched = watchedIds.includes(activeModule.id);
   const watchedPct = Math.round((watchedIds.length / MODULES.length) * 100);
-  const backHref = lastSlide ? `/#slide-${lastSlide}` : `/#slide-${moduleStartSlide}`;
+  const backHref = `/#slide-${effectiveSyncedSlideNumber}`;
 
   const markModuleWatched = useCallback((moduleId: string) => {
     setWatchedIds((prev) => {
@@ -268,25 +293,71 @@ export function KhmerVideosWorkspace() {
     });
   }, []);
 
+  const updateSyncedSlideForChapter = useCallback(
+    (moduleId: string, chapterIdx: number, force = false) => {
+      setSyncedSlideNumber((prevNum) => {
+        const currentSlide = SLIDES[prevNum - 1];
+        if (
+          !force &&
+          currentSlide &&
+          currentSlide.moduleId === moduleId &&
+          getVideoMatchForSlide(currentSlide, prevNum).chapterIdx === chapterIdx
+        ) {
+          return prevNum;
+        }
+        const primary = getPrimarySlideForChapter(moduleId, chapterIdx);
+        saveLastSlideNumber(primary.slideNumber);
+        return primary.slideNumber;
+      });
+    },
+    []
+  );
+
   const selectModule = useCallback(
     (
       nextModuleId: string,
-      options?: { autoPlay?: boolean; seekSec?: number | null; scroll?: boolean }
+      options?: {
+        autoPlay?: boolean;
+        seekSec?: number | null;
+        slideNumber?: number | null;
+        scroll?: boolean;
+      }
     ) => {
       const resolved = resolveModuleId(nextModuleId) ?? "intro";
-      pendingSeekRef.current = options?.seekSec ?? null;
+      const targetSec = options?.seekSec ?? null;
+      const chIdx =
+        targetSec !== null ? findChapterIndexAtTime(resolved, targetSec) : 0;
+
+      pendingSeekRef.current = targetSec;
       pendingAutoPlayRef.current = Boolean(options?.autoPlay);
       setActiveModuleId(resolved);
-      setActiveChapterIdx(0);
-      setCurrentTime(options?.seekSec ?? 0);
+      setActiveChapterIdx(chIdx);
+      setCurrentTime(targetSec ?? 0);
       setDuration(0);
       setIsPlaying(false);
       setTranscriptQuery("");
 
+      if (
+        options?.slideNumber &&
+        options.slideNumber >= 1 &&
+        options.slideNumber <= SLIDES.length &&
+        SLIDES[options.slideNumber - 1]?.moduleId === resolved
+      ) {
+        setSyncedSlideNumber(options.slideNumber);
+        saveLastSlideNumber(options.slideNumber);
+      } else {
+        const primary = getPrimarySlideForChapter(resolved, chIdx);
+        setSyncedSlideNumber(primary.slideNumber);
+        saveLastSlideNumber(primary.slideNumber);
+      }
+
       if (typeof window !== "undefined") {
-        const targetHash = `#${resolved}`;
-        if (window.location.hash !== targetHash) {
-          window.history.replaceState(null, "", targetHash);
+        const hashSuffix =
+          targetSec && Math.floor(targetSec) > 0
+            ? `#${resolved}@${Math.floor(targetSec)}`
+            : `#${resolved}`;
+        if (window.location.hash !== hashSuffix) {
+          window.history.replaceState(null, "", hashSuffix);
         }
       }
 
@@ -300,7 +371,7 @@ export function KhmerVideosWorkspace() {
     []
   );
 
-  // Hydrate client preferences, theme, remembered slide, and URL target
+  // Hydrate client preferences, theme, pending slide->video target, and URL target
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       const storedTheme = readStoredTheme();
@@ -310,11 +381,6 @@ export function KhmerVideosWorkspace() {
           : document.documentElement.classList.contains("dark");
       document.documentElement.classList.toggle("dark", dark);
       setIsDark(dark);
-
-      const savedSlide = readLastSlideNumber();
-      if (savedSlide) {
-        setLastSlide(savedSlide);
-      }
 
       setWatchedIds(readWatchedVideos());
 
@@ -332,8 +398,35 @@ export function KhmerVideosWorkspace() {
         if (typeof prefs.theater === "boolean") {
           setTheater(prefs.theater);
         }
+        if (typeof prefs.syncSlides === "boolean") {
+          setSyncSlides(prefs.syncSlides);
+        }
       }
 
+      // Priority 1: Explicit handoff from a Slide in SlideDeck / SlideRenderer
+      const pending = consumePendingVideoTarget();
+      if (pending) {
+        const mod = resolveModuleId(pending.moduleId) ?? "intro";
+        const chIdx = findChapterIndexAtTime(mod, pending.seekSec);
+        pendingSeekRef.current = pending.seekSec;
+        pendingAutoPlayRef.current = Boolean(pending.autoPlay);
+        setActiveModuleId(mod);
+        setActiveChapterIdx(chIdx);
+        setCurrentTime(pending.seekSec);
+        setSyncedSlideNumber(pending.slideNumber);
+        saveLastSlideNumber(pending.slideNumber);
+        hasHydratedRef.current = true;
+
+        const hashSuffix =
+          Math.floor(pending.seekSec) > 0
+            ? `#${mod}@${Math.floor(pending.seekSec)}`
+            : `#${mod}`;
+        window.history.replaceState(null, "", hashSuffix);
+        return;
+      }
+
+      // Priority 2: URL hash/query (#loops@24 or #loops) + remembered slide
+      const savedSlide = readLastSlideNumber();
       const locTarget = parseLocationTarget();
       let initialMod = locTarget.moduleId;
       if (!initialMod && savedSlide && savedSlide >= 1 && savedSlide <= SLIDES.length) {
@@ -344,17 +437,43 @@ export function KhmerVideosWorkspace() {
       }
       const finalMod = initialMod ?? "intro";
 
-      if (locTarget.seekSec !== null) {
-        pendingSeekRef.current = locTarget.seekSec;
+      const seekSec = locTarget.seekSec;
+      const initialChIdx =
+        seekSec !== null ? findChapterIndexAtTime(finalMod, seekSec) : 0;
+
+      if (seekSec !== null) {
+        pendingSeekRef.current = seekSec;
         pendingAutoPlayRef.current = true;
+        setCurrentTime(seekSec);
       }
 
       setActiveModuleId(finalMod);
+      setActiveChapterIdx(initialChIdx);
+
+      if (
+        savedSlide &&
+        savedSlide >= 1 &&
+        savedSlide <= SLIDES.length &&
+        SLIDES[savedSlide - 1]?.moduleId === finalMod &&
+        seekSec === null
+      ) {
+        const matched = getVideoMatchForSlide(SLIDES[savedSlide - 1], savedSlide);
+        setSyncedSlideNumber(savedSlide);
+        setActiveChapterIdx(matched.chapterIdx);
+        if (matched.chapter.start > 0) {
+          pendingSeekRef.current = matched.chapter.start;
+          setCurrentTime(matched.chapter.start);
+        }
+      } else {
+        const primary = getPrimarySlideForChapter(finalMod, initialChIdx);
+        setSyncedSlideNumber(primary.slideNumber);
+        saveLastSlideNumber(primary.slideNumber);
+      }
+
       hasHydratedRef.current = true;
 
-      const expectedHash = `#${finalMod}`;
       if (!window.location.hash) {
-        window.history.replaceState(null, "", expectedHash);
+        window.history.replaceState(null, "", `#${finalMod}`);
       }
     });
 
@@ -383,8 +502,9 @@ export function KhmerVideosWorkspace() {
       speed,
       autoAdvance,
       theater,
+      syncSlides,
     });
-  }, [activeModuleId, speed, autoAdvance, theater]);
+  }, [activeModuleId, speed, autoAdvance, theater, syncSlides]);
 
   // Load & parse Khmer WebVTT transcript for the active module
   useEffect(() => {
@@ -472,17 +592,16 @@ export function KhmerVideosWorkspace() {
   }, []);
 
   const seekTo = useCallback(
-    (targetSec: number, autoPlay = true) => {
+    (targetSec: number, autoPlay = true, syncSlide = true) => {
       const clamped = Math.max(0, Math.min(effectiveDuration, targetSec));
       setCurrentTime(clamped);
 
-      let chIdx = 0;
-      for (let i = 0; i < video.chapters.length; i++) {
-        if (clamped >= video.chapters[i].start - 0.25) {
-          chIdx = i;
-        }
-      }
+      const chIdx = findChapterIndexAtTime(activeModule.id, clamped);
       setActiveChapterIdx(chIdx);
+
+      if (syncSlide && syncSlides) {
+        updateSyncedSlideForChapter(activeModule.id, chIdx);
+      }
 
       const el = videoRef.current;
       if (el) {
@@ -493,7 +612,13 @@ export function KhmerVideosWorkspace() {
         }
       }
     },
-    [effectiveDuration, speed, video.chapters]
+    [
+      activeModule.id,
+      effectiveDuration,
+      speed,
+      syncSlides,
+      updateSyncedSlideForChapter,
+    ]
   );
 
   const jumpToChapter = useCallback(
@@ -501,9 +626,48 @@ export function KhmerVideosWorkspace() {
       const clampedIdx = Math.max(0, Math.min(video.chapters.length - 1, idx));
       const targetSec = video.chapters[clampedIdx]?.start ?? 0;
       setActiveChapterIdx(clampedIdx);
-      seekTo(targetSec, autoPlay);
+      if (syncSlides) {
+        updateSyncedSlideForChapter(activeModule.id, clampedIdx, true);
+      }
+      seekTo(targetSec, autoPlay, false);
     },
-    [seekTo, video.chapters]
+    [
+      activeModule.id,
+      seekTo,
+      syncSlides,
+      updateSyncedSlideForChapter,
+      video.chapters,
+    ]
+  );
+
+  const selectSlideInStudio = useCallback(
+    (slideNum: number, syncVideoChapter = true) => {
+      const clampedNum = Math.max(1, Math.min(SLIDES.length, slideNum));
+      const targetSlide = SLIDES[clampedNum - 1];
+      if (!targetSlide) return;
+
+      if (targetSlide.moduleId !== activeModule.id) {
+        const match = getVideoMatchForSlide(targetSlide, clampedNum);
+        selectModule(targetSlide.moduleId, {
+          seekSec: match.chapter.start,
+          slideNumber: clampedNum,
+          autoPlay: isPlaying,
+        });
+        return;
+      }
+
+      setSyncedSlideNumber(clampedNum);
+      saveLastSlideNumber(clampedNum);
+
+      if (syncVideoChapter && syncSlides) {
+        const match = getVideoMatchForSlide(targetSlide, clampedNum);
+        if (match.chapterIdx !== activeChapterIdx) {
+          setActiveChapterIdx(match.chapterIdx);
+          seekTo(match.chapter.start, isPlaying, false);
+        }
+      }
+    },
+    [activeChapterIdx, activeModule.id, isPlaying, seekTo, selectModule, syncSlides]
   );
 
   const togglePlayPause = useCallback(() => {
@@ -521,7 +685,7 @@ export function KhmerVideosWorkspace() {
     (deltaSec: number) => {
       const el = videoRef.current;
       const base = el ? el.currentTime : currentTime;
-      seekTo(base + deltaSec, isPlaying);
+      seekTo(base + deltaSec, isPlaying, true);
     },
     [currentTime, isPlaying, seekTo]
   );
@@ -559,14 +723,12 @@ export function KhmerVideosWorkspace() {
     const t = el.currentTime;
     setCurrentTime(t);
 
-    let current = 0;
-    for (let i = 0; i < video.chapters.length; i++) {
-      if (t >= video.chapters[i].start - 0.25) {
-        current = i;
-      }
-    }
+    const current = findChapterIndexAtTime(activeModule.id, t);
     if (current !== activeChapterIdx) {
       setActiveChapterIdx(current);
+      if (syncSlides) {
+        updateSyncedSlideForChapter(activeModule.id, current);
+      }
     }
 
     const total = el.duration > 0 ? el.duration : video.durationSec;
@@ -583,7 +745,7 @@ export function KhmerVideosWorkspace() {
     }
   };
 
-  // Studio keyboard shortcuts
+  // Studio keyboard shortcuts (safe when editing code in CodePlayground / ExerciseLab)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -597,8 +759,16 @@ export function KhmerVideosWorkspace() {
       if (isInput || e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === " " || e.key === "k" || e.key === "K") {
-        // Avoid double-toggling if native <video> already has focus and Space is pressed
-        if (e.key === " " && target?.tagName === "VIDEO") return;
+        if (
+          e.key === " " &&
+          target &&
+          (target.tagName === "VIDEO" ||
+            target.tagName === "BUTTON" ||
+            target.tagName === "A" ||
+            Boolean(target.closest("button, a")))
+        ) {
+          return;
+        }
         e.preventDefault();
         togglePlayPause();
       } else if (e.key === "j" || e.key === "J" || e.key === "ArrowLeft") {
@@ -656,6 +826,10 @@ export function KhmerVideosWorkspace() {
     });
   }, [currentTime, effectiveDuration, video.chapters]);
 
+  const firstModuleSlideNum = moduleSlides[0]?.slideNumber ?? 1;
+  const lastModuleSlideNum =
+    moduleSlides[moduleSlides.length - 1]?.slideNumber ?? SLIDES.length;
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Sticky Top Navigation Bar */}
@@ -664,8 +838,9 @@ export function KhmerVideosWorkspace() {
           <div className="flex items-center gap-2 min-w-0">
             <Link
               href={backHref}
+              onClick={() => saveLastSlideNumber(effectiveSyncedSlideNumber)}
               className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted/80 transition-colors"
-              title="Back to Course Slides"
+              title="Back to Synced Slide in Course Deck"
             >
               <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
                 <Terminal className="size-3.5" />
@@ -682,7 +857,7 @@ export function KhmerVideosWorkspace() {
             <div className="flex items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 min-w-0">
               <Film className="size-3.5 shrink-0" />
               <span className="truncate">
-                វីដេអូមេរៀនខ្មែរ • Video Lessons
+                វីដេអូមេរៀនខ្មែរ • Video Studio
               </span>
             </div>
 
@@ -722,7 +897,8 @@ export function KhmerVideosWorkspace() {
               <TooltipTrigger
                 render={
                   <Link
-                    href="/scratchpad"
+                    href="/scratchpad/"
+                    onClick={() => saveLastSlideNumber(effectiveSyncedSlideNumber)}
                     className={cn(
                       buttonVariants({ variant: "ghost", size: "sm" })
                     )}
@@ -737,13 +913,11 @@ export function KhmerVideosWorkspace() {
 
             <Link
               href={backHref}
+              onClick={() => saveLastSlideNumber(effectiveSyncedSlideNumber)}
               className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
             >
               <ArrowLeft />
-              <span className="hidden xs:inline">
-                {lastSlide ? `Slide ${lastSlide}` : "Slides"}
-              </span>
-              <span className="xs:hidden">Back</span>
+              <span>Slide #{String(effectiveSyncedSlideNumber).padStart(2, "0")}</span>
             </Link>
 
             <Tooltip>
@@ -771,7 +945,7 @@ export function KhmerVideosWorkspace() {
         />
       </header>
 
-      {/* Main Video Learning Studio Stage */}
+      {/* Main Video + Synced Slide Learning Studio Stage */}
       <main className="bg-dot-stage relative flex-1 px-3 py-4 sm:px-5 sm:py-6">
         <InteractiveDotBackground accentColor={activeModule.color} />
 
@@ -789,14 +963,15 @@ export function KhmerVideosWorkspace() {
                     className="gap-1.5 border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-[11.5px] font-bold text-blue-700 dark:text-blue-300"
                   >
                     <Volume2 className="size-3.5" />
-                    វីដេអូមេរៀនជាភាសាខ្មែរ • Khmer Video Studio
+                    វីដេអូមេរៀនជាភាសាខ្មែរ • Khmer Video & Slide Studio
                   </Badge>
                   <span className="text-xs font-medium text-muted-foreground">
-                    7 Modules • 35 Chapters • ~{totalCourseMinutes} min Full-HD 1080p
+                    7 Modules • 35 Chapters • 56 Synced Interactive Slides • ~
+                    {totalCourseMinutes} min HD
                   </span>
                 </div>
                 <h1 className="font-heading text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
-                  ជ្រើសរើសមេរៀនដើម្បីទស្សនាការពន្យល់លម្អិតជាភាសាខ្មែរ (Modules 00–06)
+                  ទស្សនាវីដេអូពន្យល់ជាភាសាខ្មែរ អមជាមួយស្លាយមេរៀន និងកូដអនុវត្តផ្ទាល់ (Modules 00–06)
                 </h1>
               </div>
 
@@ -811,7 +986,7 @@ export function KhmerVideosWorkspace() {
                   }
                 >
                   <ChevronLeft />
-                  Prev
+                  Prev Module
                 </Button>
                 <Button
                   type="button"
@@ -822,7 +997,7 @@ export function KhmerVideosWorkspace() {
                     nextModule && selectModule(nextModule.id, { autoPlay: true })
                   }
                 >
-                  Next
+                  Next Module
                   <ChevronRight />
                 </Button>
               </div>
@@ -911,7 +1086,7 @@ export function KhmerVideosWorkspace() {
               {/* 16:9 Full-HD Video Stage */}
               <div className="bg-slate-950">
                 <video
-                  key={video.moduleId}
+                  key={fullVideoUrl}
                   ref={videoRef}
                   controls
                   playsInline
@@ -979,7 +1154,7 @@ export function KhmerVideosWorkspace() {
                                           )
                                         )
                                       : 0;
-                                  seekTo(seg.start + ratio * seg.segLen, true);
+                                  seekTo(seg.start + ratio * seg.segLen, true, true);
                                 }}
                                 aria-label={`Jump to ${seg.title} (${seg.timeLabel})`}
                                 className={cn(
@@ -1113,8 +1288,8 @@ export function KhmerVideosWorkspace() {
                 </div>
               </div>
 
-              {/* Lesson Title, Course Actions & Prev/Next Module Footer */}
-              <div className="space-y-4 p-4 sm:p-5">
+              {/* Lesson Title & Course Actions */}
+              <div className="space-y-3.5 p-4 sm:p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1146,7 +1321,7 @@ export function KhmerVideosWorkspace() {
                         ) : (
                           <>
                             <Circle className="size-3.5" />
-                            សម្គាល់ថាបានទស្សនា (Mark Watched)
+                            សម្គាល់ថាបានទស្សនា
                           </>
                         )}
                       </button>
@@ -1162,27 +1337,32 @@ export function KhmerVideosWorkspace() {
 
                   {/* Direct Course Links & Download */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        slideCompanionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        })
+                      }
+                      className="gap-1.5"
+                    >
+                      <BookOpen className="size-3.5 text-blue-600 dark:text-blue-400" />
+                      Synced Slide #{String(effectiveSyncedSlideNumber).padStart(2, "0")}
+                    </Button>
+
                     <Link
-                      href={`/#slide-${moduleStartSlide}`}
-                      onClick={() => saveLastSlideNumber(moduleStartSlide)}
+                      href={backHref}
+                      onClick={() => saveLastSlideNumber(effectiveSyncedSlideNumber)}
                       className={cn(
                         buttonVariants({ variant: "default", size: "sm" }),
                         "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 gap-1.5"
                       )}
                     >
-                      <BookOpen className="size-3.5" />
-                      Open Module {activeModule.number} Slides
-                    </Link>
-
-                    <Link
-                      href="/scratchpad"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "gap-1.5"
-                      )}
-                    >
-                      <Code2 className="size-3.5" />
-                      Practice Code
+                      <ExternalLink className="size-3.5" />
+                      Full Slide Deck
                     </Link>
 
                     <a
@@ -1200,7 +1380,7 @@ export function KhmerVideosWorkspace() {
                   </div>
                 </div>
 
-                {/* Prev / Next Lesson Cards */}
+                {/* Prev / Next Module Lesson Strip */}
                 <div className="grid gap-2.5 border-t border-border/70 pt-3.5 sm:grid-cols-2">
                   {prevModule ? (
                     <button
@@ -1208,12 +1388,12 @@ export function KhmerVideosWorkspace() {
                       onClick={() =>
                         selectModule(prevModule.id, { autoPlay: true })
                       }
-                      className="group flex items-center gap-3 rounded-xl border border-border/75 bg-muted/30 px-3.5 py-2.5 text-left transition-all hover:border-primary/40 hover:bg-muted/60 cursor-pointer"
+                      className="group flex items-center gap-3 rounded-xl border border-border/75 bg-muted/30 px-3.5 py-2 text-left transition-all hover:border-primary/40 hover:bg-muted/60 cursor-pointer"
                     >
                       <ChevronLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground" />
                       <div className="min-w-0">
                         <div className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
-                          មេរៀនមុន • Previous Lesson
+                          មេរៀនមុន • Previous Module
                         </div>
                         <div className="truncate text-xs font-bold text-foreground">
                           {prevModule.number} — {prevModule.title}
@@ -1230,7 +1410,7 @@ export function KhmerVideosWorkspace() {
                       onClick={() =>
                         selectModule(nextModule.id, { autoPlay: true })
                       }
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/[0.06] px-3.5 py-2.5 text-left transition-all hover:border-blue-500/60 hover:bg-blue-500/[0.12] cursor-pointer"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/[0.06] px-3.5 py-2 text-left transition-all hover:border-blue-500/60 hover:bg-blue-500/[0.12] cursor-pointer"
                     >
                       <div className="min-w-0">
                         <div className="text-[10.5px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
@@ -1246,8 +1426,9 @@ export function KhmerVideosWorkspace() {
                     </button>
                   ) : (
                     <Link
-                      href="/scratchpad"
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/[0.07] px-3.5 py-2.5 text-left transition-all hover:border-emerald-500/60 hover:bg-emerald-500/[0.13]"
+                      href="/scratchpad/"
+                      onClick={() => saveLastSlideNumber(effectiveSyncedSlideNumber)}
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/[0.07] px-3.5 py-2 text-left transition-all hover:border-emerald-500/60 hover:bg-emerald-500/[0.13]"
                     >
                       <div className="min-w-0">
                         <div className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
@@ -1264,7 +1445,7 @@ export function KhmerVideosWorkspace() {
               </div>
             </div>
 
-            {/* Right Interactive Study Sidebar: Chapters + Live Khmer Transcript */}
+            {/* Right Interactive Study Sidebar: Chapters (with Slide Badges!) + Live Khmer Transcript */}
             <aside
               className={cn(
                 "flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xs",
@@ -1322,60 +1503,95 @@ export function KhmerVideosWorkspace() {
                   {video.chapters.map((ch, idx) => {
                     const isCurrent = idx === activeChapterIdx;
                     const isPassed = idx < activeChapterIdx;
+                    const primarySlide = getPrimarySlideForChapter(
+                      activeModule.id,
+                      idx
+                    );
+                    const chapterSlides = getSlidesForChapter(
+                      activeModule.id,
+                      idx
+                    );
+
                     return (
-                      <button
+                      <div
                         key={ch.title}
-                        type="button"
-                        onClick={() => jumpToChapter(idx, true)}
                         className={cn(
-                          "group flex flex-col gap-1 rounded-xl border p-3 text-left transition-all cursor-pointer",
+                          "flex flex-col gap-1.5 rounded-xl border p-3 transition-all",
                           isCurrent
                             ? "border-blue-500/55 bg-blue-500/[0.09] ring-1 ring-blue-500/20"
-                            : "border-border/75 bg-background/75 hover:border-primary/40 hover:bg-muted/50"
+                            : "border-border/75 bg-background/75 hover:border-primary/40 hover:bg-muted/40"
                         )}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => jumpToChapter(idx, true)}
+                          className="flex flex-col gap-1 text-left cursor-pointer"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={cn(
+                                  "flex size-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-bold",
+                                  isCurrent
+                                    ? "bg-blue-600 text-white"
+                                    : isPassed
+                                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                    : "bg-muted text-muted-foreground"
+                                )}
+                              >
+                                {idx + 1}
+                              </span>
+                              <span
+                                className={cn(
+                                  "text-[13.5px] font-bold leading-snug",
+                                  isCurrent
+                                    ? "text-blue-700 dark:text-blue-300"
+                                    : "text-foreground"
+                                )}
+                              >
+                                {ch.title}
+                              </span>
+                            </div>
+
                             <span
                               className={cn(
-                                "flex size-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-bold",
+                                "shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-bold",
                                 isCurrent
                                   ? "bg-blue-600 text-white"
-                                  : isPassed
-                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                                   : "bg-muted text-muted-foreground"
                               )}
                             >
-                              {idx + 1}
-                            </span>
-                            <span
-                              className={cn(
-                                "text-[13.5px] font-bold leading-snug",
-                                isCurrent
-                                  ? "text-blue-700 dark:text-blue-300"
-                                  : "text-foreground"
-                              )}
-                            >
-                              {ch.title}
+                              {ch.timeLabel}
                             </span>
                           </div>
 
-                          <span
-                            className={cn(
-                              "shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-bold",
-                              isCurrent
-                                ? "bg-blue-600 text-white"
-                                : "bg-muted text-muted-foreground group-hover:text-foreground"
-                            )}
-                          >
-                            {ch.timeLabel}
-                          </span>
-                        </div>
+                          <p className="pl-7 text-[12px] leading-relaxed text-muted-foreground">
+                            {ch.heading}
+                          </p>
+                        </button>
 
-                        <p className="pl-7 text-[12.5px] leading-relaxed text-muted-foreground">
-                          {ch.heading}
-                        </p>
-                      </button>
+                        {/* Linked Course Slide Badge(s) for this Chapter */}
+                        <div className="flex flex-wrap items-center gap-1.5 pl-7 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              jumpToChapter(idx, true);
+                              selectSlideInStudio(primarySlide.slideNumber, false);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-card px-2 py-0.5 text-[10.5px] font-semibold text-foreground/80 transition-colors hover:border-blue-500/50 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+                          >
+                            <BookOpen className="size-2.5 text-blue-600 dark:text-blue-400" />
+                            <span>
+                              Slide #{String(primarySlide.slideNumber).padStart(2, "0")}
+                            </span>
+                            {chapterSlides.length > 1 && (
+                              <span className="text-muted-foreground">
+                                (+{chapterSlides.length - 1})
+                              </span>
+                            )}
+                          </button>
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
@@ -1427,7 +1643,7 @@ export function KhmerVideosWorkspace() {
                             key={`${cue.index}-${cue.start}`}
                             type="button"
                             data-cue-idx={cue.index}
-                            onClick={() => seekTo(cue.start, true)}
+                            onClick={() => seekTo(cue.start, true, true)}
                             className={cn(
                               "flex items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer",
                               isActiveCue
@@ -1486,104 +1702,187 @@ export function KhmerVideosWorkspace() {
             </aside>
           </div>
 
-          {/* Connected Module Study Guide & Interactive Slide Links */}
-          <section className="rounded-2xl border border-border/80 bg-card p-4 shadow-2xs sm:p-5">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="size-2.5 rounded-full"
-                    style={{ backgroundColor: activeModule.color }}
-                  />
-                  <h3 className="text-sm font-extrabold tracking-tight text-foreground sm:text-base">
-                    ខ្លឹមសារ និងស្លាយអនុវត្តសម្រាប់ Module {activeModule.number}:{" "}
-                    {activeModule.title}
-                  </h3>
+          {/* LIVE INTERACTIVE COURSE SLIDE COMPANION (Synced Bidirectionally with Video!) */}
+          <section
+            ref={slideCompanionRef}
+            className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_8px_30px_rgb(15_23_42_/_0.05)] dark:shadow-[0_10px_32px_rgb(0_0_0_/_0.35)] scroll-mt-16"
+          >
+            <div
+              aria-hidden="true"
+              className="h-1 w-full transition-colors duration-300"
+              style={{ backgroundColor: activeModule.color }}
+            />
+
+            {/* Companion Toolbar */}
+            <div className="flex flex-col gap-3 border-b border-border/75 bg-muted/35 px-4 py-3.5 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-500/12 px-2.5 py-1 text-xs font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                    <BookOpen className="size-3.5" />
+                    ស្លាយមេរៀនអន្តរកម្ម • Synced Course Slide
+                  </span>
+
+                  <span className="rounded-md border border-border/75 bg-background px-2 py-0.5 font-mono text-xs font-bold text-foreground">
+                    Slide #{String(effectiveSyncedSlideNumber).padStart(2, "0")} /{" "}
+                    {SLIDES.length}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      seekTo(syncedSlideVideoMatch.chapter.start, true, false)
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border/75 bg-background/85 px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-blue-500/50 hover:text-foreground cursor-pointer"
+                    title="Play matching chapter in video"
+                  >
+                    <Play className="size-2.5 fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" />
+                    <span>{syncedSlideVideoMatch.chapter.title}</span>
+                    <span className="font-mono text-[10.5px]">
+                      ({syncedSlideVideoMatch.chapter.timeLabel})
+                    </span>
+                  </button>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {moduleSlides.length} Interactive Slides in this Module
-                </span>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSyncSlides((prev) => !prev)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
+                      syncSlides
+                        ? "border-blue-500/45 bg-blue-500/10 text-blue-700 dark:text-blue-300"
+                        : "border-border/75 bg-background text-muted-foreground hover:text-foreground"
+                    )}
+                    title="Automatically keep video chapter and slide synced together"
+                  >
+                    <Link2 className="size-3.5" />
+                    Auto-Sync {syncSlides ? "On" : "Off"}
+                  </button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    disabled={effectiveSyncedSlideNumber <= firstModuleSlideNum}
+                    onClick={() =>
+                      selectSlideInStudio(effectiveSyncedSlideNumber - 1, true)
+                    }
+                  >
+                    <ChevronLeft className="size-3.5" />
+                    Prev Slide
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    disabled={effectiveSyncedSlideNumber >= lastModuleSlideNum}
+                    onClick={() =>
+                      selectSlideInStudio(effectiveSyncedSlideNumber + 1, true)
+                    }
+                  >
+                    Next Slide
+                    <ChevronRight className="size-3.5" />
+                  </Button>
+
+                  <Link
+                    href={backHref}
+                    onClick={() => saveLastSlideNumber(effectiveSyncedSlideNumber)}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "xs" }),
+                      "gap-1"
+                    )}
+                  >
+                    <span>Open Full Slide</span>
+                    <ExternalLink className="size-3" />
+                  </Link>
+                </div>
               </div>
 
-              {moduleIntroConfig ? (
-                <div className="grid gap-3 md:grid-cols-2">
-                  <div className="flex gap-3 rounded-xl border border-blue-500/25 bg-blue-500/[0.05] px-4 py-3.5">
-                    <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50">
-                      <Target className="size-3.5 text-blue-600 dark:text-blue-300" />
-                    </div>
-                    <div className="space-y-0.5">
-                      <div className="text-[10.5px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                        Module Goal
-                      </div>
-                      <p className="text-[13px] leading-relaxed text-foreground/90">
-                        <RichText text={moduleIntroConfig.goal} />
-                      </p>
-                    </div>
-                  </div>
+              {/* Module Slide Pills Strip */}
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                {moduleSlides.map(({ slide: s, slideNumber }) => {
+                  const isCurrentSlide = slideNumber === effectiveSyncedSlideNumber;
+                  const isQuiz = s.layout === "quiz";
+                  const isLab = s.layout === "exercise";
 
-                  <div className="flex gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] px-4 py-3.5">
-                    <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/50">
-                      <Lightbulb className="size-3.5 text-emerald-600 dark:text-emerald-300" />
-                    </div>
-                    <div className="space-y-0.5">
-                      <div className="text-[10.5px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                        Why It Matters
-                      </div>
-                      <p className="text-[13px] leading-relaxed text-foreground/90">
-                        <RichText text={moduleIntroConfig.whyItMatters} />
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : heroSlide?.subtitle ? (
-                <p className="rounded-xl border border-border/70 bg-muted/35 px-4 py-3 text-[13px] leading-relaxed text-foreground/85">
-                  {heroSlide.subtitle}
-                </p>
-              ) : null}
-
-              {/* Direct Jump Pills for Every Slide in Active Module */}
-              <div className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  ចុចដើម្បីបើកស្លាយមេរៀន និងលំហាត់អនុវត្ត • Jump Directly to Slide:
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  {moduleSlides.map(({ slide: s, slideNumber }) => {
-                    const isQuiz = s.layout === "quiz";
-                    const isLab = s.layout === "exercise";
-                    return (
-                      <Link
-                        key={s.id}
-                        href={`/#slide-${slideNumber}`}
-                        onClick={() => saveLastSlideNumber(slideNumber)}
-                        className="group flex items-center justify-between gap-2 rounded-xl border border-border/75 bg-background/80 px-3 py-2 text-xs transition-all hover:border-primary/45 hover:bg-muted/60"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-muted-foreground group-hover:text-foreground">
-                            #{String(slideNumber).padStart(2, "0")}
-                          </span>
-                          <span className="truncate font-semibold text-foreground/90 group-hover:text-foreground">
-                            {s.title}
-                          </span>
-                        </div>
-
-                        {isQuiz ? (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded bg-violet-500/12 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300">
-                            <HelpCircle className="size-2.5" />
-                            Quiz
-                          </span>
-                        ) : isLab ? (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                            <FlaskConical className="size-2.5" />
-                            Lab
-                          </span>
-                        ) : (
-                          <ArrowRight className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => selectSlideInStudio(slideNumber, true)}
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                        isCurrentSlide
+                          ? "border-blue-600 bg-blue-600 text-white shadow-2xs"
+                          : "border-border/75 bg-background/85 text-foreground/80 hover:border-primary/40 hover:bg-muted/70 hover:text-foreground"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "font-mono text-[10.5px] font-bold",
+                          isCurrentSlide
+                            ? "text-blue-100"
+                            : "text-muted-foreground"
                         )}
-                      </Link>
-                    );
-                  })}
-                </div>
+                      >
+                        #{String(slideNumber).padStart(2, "0")}
+                      </span>
+                      <span className="max-w-[180px] truncate">{s.title}</span>
+                      {isQuiz && (
+                        <HelpCircle
+                          className={cn(
+                            "size-3 shrink-0",
+                            isCurrentSlide
+                              ? "text-white"
+                              : "text-violet-600 dark:text-violet-400"
+                          )}
+                        />
+                      )}
+                      {isLab && (
+                        <FlaskConical
+                          className={cn(
+                            "size-3 shrink-0",
+                            isCurrentSlide
+                              ? "text-white"
+                              : "text-emerald-600 dark:text-emerald-400"
+                          )}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+            </div>
+
+            {/* Embedded Live Interactive SlideRenderer */}
+            <div className="p-5 sm:p-7 lg:p-8">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={syncedSlide.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                >
+                  <SlideRenderer
+                    slide={syncedSlide}
+                    slideNumber={effectiveSyncedSlideNumber}
+                    embeddedInVideoStudio
+                    onJumpModule={(modId) =>
+                      selectModule(modId, { autoPlay: false })
+                    }
+                    onNextSlide={() => {
+                      if (effectiveSyncedSlideNumber < SLIDES.length) {
+                        selectSlideInStudio(
+                          effectiveSyncedSlideNumber + 1,
+                          true
+                        );
+                      }
+                    }}
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
           </section>
 
@@ -1597,7 +1896,7 @@ export function KhmerVideosWorkspace() {
                 </h2>
               </div>
               <span className="text-xs text-muted-foreground">
-                Click any lesson card to watch in HD with chapters & transcript
+                Click any lesson card to watch in HD with synced slides & transcript
               </span>
             </div>
 
@@ -1608,6 +1907,9 @@ export function KhmerVideosWorkspace() {
                 const isActive = mod.id === activeModule.id;
                 const isWatched = watchedIds.includes(mod.id);
                 const posterUrl = `${BASE_PATH}${v.posterSrc}`;
+                const modSlideCount = SLIDES.filter(
+                  (s) => s.moduleId === mod.id
+                ).length;
 
                 return (
                   <button
@@ -1684,7 +1986,9 @@ export function KhmerVideosWorkspace() {
                       </div>
 
                       <div className="flex items-center justify-between border-t border-border/60 pt-2 text-[11px] text-muted-foreground">
-                        <span>{v.chapters.length} Chapters</span>
+                        <span>
+                          {v.chapters.length} Chapters • {modSlideCount} Slides
+                        </span>
                         <span className="font-semibold text-blue-600 dark:text-blue-400">
                           {isActive ? "Now Playing" : "មើលមេរៀន →"}
                         </span>
