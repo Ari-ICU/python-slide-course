@@ -1,11 +1,20 @@
 /**
- * Client-side persistence helpers shared between the Slide Deck (/)
- * and the Live Python Scratchpad IDE route (/scratchpad).
+ * Client-side persistence helpers shared between the Slide Deck (/),
+ * the Khmer Video Lessons Studio (/videos), and the Python Scratchpad IDE (/scratchpad).
  */
 
 const THEME_KEY = "python-course-theme";
 const LAST_SLIDE_KEY = "python-course-last-slide";
 const IDE_WORKSPACE_KEY = "python-course-ide-workspace-v1";
+const WATCHED_VIDEOS_KEY = "python-course-watched-videos-v1";
+const VIDEO_PREFS_KEY = "python-course-video-prefs-v1";
+
+export interface VideoStudioPrefs {
+  lastModuleId: string;
+  speed: number;
+  autoAdvance: boolean;
+  theater: boolean;
+}
 
 export interface IdeFile {
   name: string;
@@ -101,6 +110,47 @@ export function saveIdeWorkspace(state: IdeWorkspaceState | null): void {
     } else {
       window.localStorage.setItem(IDE_WORKSPACE_KEY, JSON.stringify(state));
     }
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+export function readWatchedVideos(): string[] {
+  try {
+    const raw = window.localStorage.getItem(WATCHED_VIDEOS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === "string");
+  } catch {
+    return [];
+  }
+}
+
+export function saveWatchedVideos(moduleIds: string[]): void {
+  try {
+    const unique = Array.from(new Set(moduleIds));
+    window.localStorage.setItem(WATCHED_VIDEOS_KEY, JSON.stringify(unique));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+export function readVideoStudioPrefs(): Partial<VideoStudioPrefs> | null {
+  try {
+    const raw = window.localStorage.getItem(VIDEO_PREFS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<VideoStudioPrefs>;
+    if (!parsed || typeof parsed !== "object") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveVideoStudioPrefs(prefs: VideoStudioPrefs): void {
+  try {
+    window.localStorage.setItem(VIDEO_PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Ignore storage quota / privacy mode errors
   }
