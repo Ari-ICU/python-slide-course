@@ -6,9 +6,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Python Programming — Interactive Short Course Slides",
+  title: "Python Programming — Interactive Course Slides",
   description:
-    "Modern interactive Python programming course slides with live code execution, step-by-step memory tracer, quizzes, and teacher presenter notes.",
+    "Clean, interactive 11-chapter Python programming course slides with live code execution, step-by-step variable tracer, and hands-on exercises.",
 };
 
 export default function RootLayout({

@@ -21,15 +21,13 @@ import { CollectionVisual } from "@/components/slides/CollectionVisual";
 import { ExerciseLab } from "@/components/slides/ExerciseLab";
 import { IdeVisualBreakdown } from "@/components/slides/IdeVisualBreakdown";
 import { InstallPythonGuide } from "@/components/slides/InstallPythonGuide";
-import { KhmerVideoPlayer } from "@/components/slides/KhmerVideoPlayer";
 import { ModuleIntroSlide } from "@/components/slides/ModuleIntroSlide";
 import { QuizBlock } from "@/components/slides/QuizBlock";
 import { RealCaseSlide } from "@/components/slides/RealCaseSlide";
 import { RichText } from "@/components/slides/RichText";
 import { StepTracer } from "@/components/slides/StepTracer";
 import { SyntaxAnatomy } from "@/components/slides/SyntaxAnatomy";
-import { KHMER_MODULE_VIDEOS } from "@/data/khmer-videos";
-import type { AccentTone, SlideData } from "@/data/slides";
+import { MODULES, type AccentTone, type SlideData } from "@/data/slides";
 import { savePendingVideoTarget } from "@/lib/course-storage";
 import { highlightPythonLine } from "@/lib/py-highlight";
 import { getVideoMatchForSlide } from "@/lib/video-slide-sync";
@@ -73,15 +71,6 @@ const TONE_STYLES: Record<
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const MODULE_MAP: Record<string, string> = {
-  "01": "basics",
-  "02": "logic",
-  "03": "loops",
-  "04": "collections",
-  "05": "functions",
-  "06": "oop",
-};
-
 interface SlideRendererProps {
   slide: SlideData;
   slideNumber?: number;
@@ -89,6 +78,7 @@ interface SlideRendererProps {
   onStartCourse?: () => void;
   onJumpModule?: (moduleId: string) => void;
   onNextSlide?: () => void;
+  onJumpOffset?: (offset: number) => void;
   isPrint?: boolean;
 }
 
@@ -99,42 +89,53 @@ export function SlideRenderer({
   onStartCourse,
   onJumpModule,
   onNextSlide,
+  onJumpOffset,
   isPrint = false,
 }: SlideRendererProps) {
   const videoMatch = getVideoMatchForSlide(slide, slideNumber);
 
   if (slide.layout === "hero") {
     return (
-      <div className="flex flex-col gap-6 py-2">
+      <div className="flex flex-col gap-6 py-1">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
           <div className="space-y-4 lg:col-span-7">
             <Badge
               variant="secondary"
-              className="gap-1.5 border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300"
+              className="gap-1.5 border border-primary/20 bg-primary/[0.08] px-3 py-1 text-xs font-semibold text-primary"
             >
               <Sparkles className="size-3.5" />
               {slide.badge}
             </Badge>
 
-            <h1 className="font-heading text-3xl font-extrabold tracking-[-0.025em] text-foreground sm:text-5xl leading-[1.1]">
+            <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em] text-foreground sm:text-5xl leading-[1.08]">
               {slide.title}
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-foreground/80 sm:text-[18px]">
+            <p className="max-w-xl text-[15.5px] leading-relaxed text-muted-foreground sm:text-[17px]">
               {slide.subtitle}
             </p>
 
             {!isPrint && !embeddedInVideoStudio && onStartCourse && (
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Button
                   type="button"
                   size="lg"
                   onClick={onStartCourse}
                   className="bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 px-5"
                 >
-                  Start Course
+                  Start Chapter 01
                   <ArrowRight />
                 </Button>
+                <Link
+                  href="/scratchpad/"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "px-4"
+                  )}
+                >
+                  <Code2 />
+                  Scratchpad
+                </Link>
                 <Link
                   href="/videos/#intro"
                   onClick={() =>
@@ -147,94 +148,91 @@ export function SlideRenderer({
                     })
                   }
                   className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "px-4"
+                    buttonVariants({ variant: "ghost", size: "lg" }),
+                    "px-3.5 text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <Film className="text-blue-600 dark:text-blue-400" />
                   Khmer Videos
                 </Link>
-                <Link
-                  href="/scratchpad/"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "px-4"
-                  )}
-                >
-                  <Code2 />
-                  Open Scratchpad
-                </Link>
-                <span className="text-xs text-muted-foreground">
-                  Press <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]">→</kbd> or{" "}
-                  <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]">Space</kbd> to advance
-                </span>
               </div>
             )}
           </div>
 
-          {/* 3 Feature Highlights */}
-          <div className="grid gap-3 lg:col-span-5">
+          {/* 3 Clean Feature Highlights */}
+          <div className="grid gap-2.5 lg:col-span-5">
             {slide.highlights?.map((item, idx) => {
               const Icon =
                 item.icon === "play" ? Play : item.icon === "layers" ? Layers : CheckCircle2;
               return (
                 <motion.div
                   key={item.label}
-                  initial={isPrint ? false : { opacity: 0, x: 12 }}
+                  initial={isPrint ? false : { opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.06 * idx, duration: 0.25 }}
+                  transition={{ delay: 0.05 * idx, duration: 0.22 }}
                 >
-                  <Card className="flex-row items-center gap-3.5 p-4">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/12 text-blue-600 dark:text-blue-400">
-                      <Icon className="size-5" />
+                  <div className="flex items-center gap-3.5 rounded-xl border border-border/70 bg-muted/25 px-4 py-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="size-4" />
                     </div>
-                    <div>
-                      <div className="text-[15px] font-bold text-foreground">{item.label}</div>
-                      <div className="text-[13px] text-foreground/75">{item.detail}</div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-foreground">{item.label}</div>
+                      <div className="text-[12.5px] leading-snug text-muted-foreground">
+                        {item.detail}
+                      </div>
                     </div>
-                  </Card>
+                  </div>
                 </motion.div>
               );
             })}
           </div>
         </div>
 
-        {!isPrint && !embeddedInVideoStudio && KHMER_MODULE_VIDEOS.intro && (
-          <KhmerVideoPlayer
-            video={KHMER_MODULE_VIDEOS.intro}
-            slideNumber={videoMatch.slideNumber}
-          />
-        )}
-
-        {/* 6-Module Course Roadmap */}
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <Code2 className="size-3.5 text-blue-500" />
-            Course Roadmap — Click any module to jump
+        {/* 11-Chapter Course Contents Roadmap */}
+        <div className="space-y-3 border-t border-border/60 pt-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Code2 className="size-3.5 text-primary" />
+              Course Contents — Click any chapter to begin
+            </div>
+            <span className="hidden sm:inline text-xs text-muted-foreground">
+              Press <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[10.5px]">O</kbd> to search all slides
+            </span>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {slide.roadmap?.map((mod, idx) => (
-              <motion.button
-                key={mod.num}
-                type="button"
-                initial={isPrint ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.04 * idx, duration: 0.22 }}
-                onClick={() => {
-                  const modId = MODULE_MAP[mod.num];
-                  if (modId && onJumpModule) onJumpModule(modId);
-                }}
-                className="group flex items-start gap-3 rounded-xl border bg-card p-3.5 text-left transition-all cursor-pointer hover:border-blue-500/50 hover:shadow-xs"
-              >
-                <span className="rounded-lg bg-muted px-2 py-1 font-mono text-xs font-bold text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors dark:text-blue-400">
-                  {mod.num}
-                </span>
-                <div>
-                  <div className="text-[15px] font-bold text-foreground">{mod.title}</div>
-                  <div className="text-[13px] leading-snug text-foreground/75">{mod.desc}</div>
-                </div>
-              </motion.button>
-            ))}
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {slide.roadmap?.map((mod, idx) => {
+              const modMeta = MODULES.find((m) => m.id === mod.moduleId || m.number === mod.num);
+              const accentColor = modMeta?.color || "#2563EB";
+              return (
+                <motion.button
+                  key={mod.num}
+                  type="button"
+                  initial={isPrint ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.025 * idx, duration: 0.2 }}
+                  onClick={() => {
+                    const targetId = mod.moduleId || modMeta?.id;
+                    if (targetId && onJumpModule) onJumpModule(targetId);
+                  }}
+                  className="group flex items-start gap-3 rounded-xl border border-border/70 bg-card/80 p-3 text-left transition-all cursor-pointer hover:border-primary/45 hover:bg-muted/30"
+                >
+                  <span
+                    className="mt-0.5 flex h-6 min-w-7 items-center justify-center rounded-md px-1.5 font-mono text-[11px] font-bold text-white shrink-0"
+                    style={{ backgroundColor: accentColor }}
+                  >
+                    {mod.num}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-[14px] font-bold text-foreground group-hover:text-primary transition-colors">
+                      {mod.title}
+                    </div>
+                    <div className="mt-0.5 line-clamp-1 text-[12px] text-muted-foreground">
+                      {mod.desc}
+                    </div>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -253,7 +251,7 @@ export function SlideRenderer({
             <span className="text-xs font-medium text-muted-foreground">~{slide.notes.duration}</span>
           </div>
 
-          {!isPrint && !embeddedInVideoStudio && slide.layout !== "module-intro" && (
+          {!isPrint && !embeddedInVideoStudio && videoMatch.hasDirectVideo && slide.layout !== "module-intro" && (
             <Link
               href={videoMatch.href}
               onClick={() =>
@@ -295,6 +293,7 @@ export function SlideRenderer({
           hideVideo={embeddedInVideoStudio}
           isPrint={isPrint}
           onStartModule={!isPrint ? onNextSlide : undefined}
+          onJumpLesson={!isPrint ? onJumpOffset : undefined}
         />
       )}
 

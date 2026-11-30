@@ -76,7 +76,7 @@ export function SlideDeck() {
 
   const jumpToModule = useCallback(
     (moduleId: string) => {
-      const idx = SLIDES.findIndex((s) => s.moduleId === moduleId);
+      const idx = SLIDES.findIndex((s) => s.id !== "welcome" && s.moduleId === moduleId);
       if (idx !== -1) goToSlide(idx);
     },
     [goToSlide]
@@ -279,29 +279,39 @@ export function SlideDeck() {
                   </span>
                   <ChevronDown className="size-3.5 text-muted-foreground" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-60">
+                <DropdownMenuContent align="start" className="w-72 max-h-[75vh] overflow-y-auto">
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel>Jump to Module</DropdownMenuLabel>
+                    <DropdownMenuLabel className="text-xs text-muted-foreground">
+                      Course Chapters (11)
+                    </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {MODULES.map((mod) => {
-                      const active = mod.id === currentModule.id;
+                      const active = slide.id !== "welcome" && mod.id === currentModule.id;
+                      const count = SLIDES.filter(
+                        (s) => s.id !== "welcome" && s.moduleId === mod.id
+                      ).length;
                       return (
                         <DropdownMenuItem
                           key={mod.id}
                           onClick={() => jumpToModule(mod.id)}
-                          className="justify-between cursor-pointer"
+                          className="justify-between gap-2 cursor-pointer"
                         >
-                          <span className="flex items-center gap-2">
+                          <span className="flex items-center gap-2 min-w-0">
                             <span
-                              className="size-2 rounded-full"
+                              className="size-2 shrink-0 rounded-full"
                               style={{ backgroundColor: mod.color }}
                             />
                             <span className="font-mono text-xs text-muted-foreground">
                               {mod.number}
                             </span>
-                            <span>{mod.title}</span>
+                            <span className="truncate">{mod.title}</span>
                           </span>
-                          {active && <Check className="size-3.5 text-primary" />}
+                          <span className="flex items-center gap-1.5 shrink-0">
+                            <span className="font-mono text-[10.5px] text-muted-foreground">
+                              {count}
+                            </span>
+                            {active && <Check className="size-3.5 text-primary" />}
+                          </span>
                         </DropdownMenuItem>
                       );
                     })}
@@ -312,10 +322,31 @@ export function SlideDeck() {
                     className="cursor-pointer font-medium"
                   >
                     <LayoutGrid className="size-4" />
-                    All {SLIDES.length} Slides Grid (O)
+                    Search All {SLIDES.length} Slides (O)
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setOverviewOpen(true)}
+                      className="hidden md:inline-flex h-8 gap-1.5 px-2.5 text-muted-foreground hover:text-foreground"
+                    />
+                  }
+                >
+                  <LayoutGrid className="size-3.5" />
+                  <span className="text-xs font-medium">Contents</span>
+                  <kbd className="rounded border border-border/70 bg-muted/60 px-1 py-0.2 font-mono text-[10px]">
+                    O
+                  </kbd>
+                </TooltipTrigger>
+                <TooltipContent>Open Course Contents & Search (O)</TooltipContent>
+              </Tooltip>
             </div>
 
             {/* Right: Quiet Action Controls */}
@@ -468,6 +499,7 @@ export function SlideDeck() {
                     onStartCourse={() => goToSlide(1)}
                     onJumpModule={jumpToModule}
                     onNextSlide={() => goToSlide(currentIdx + 1)}
+                    onJumpOffset={(offset) => goToSlide(currentIdx + offset)}
                   />
                 </motion.div>
               </AnimatePresence>
@@ -493,10 +525,21 @@ export function SlideDeck() {
             <button
               type="button"
               onClick={() => setOverviewOpen(true)}
-              title="Open slides overview (O)"
-              className="rounded-md px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+              title="Open Course Contents & Search (O)"
+              className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-muted/40 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground cursor-pointer"
             >
-              {String(currentIdx + 1).padStart(2, "0")} / {SLIDES.length}
+              <span
+                className="size-1.5 rounded-full"
+                style={{ backgroundColor: currentModule.color }}
+              />
+              <span>
+                {String(currentIdx + 1).padStart(2, "0")} / {SLIDES.length}
+              </span>
+              {slide.id !== "welcome" && (
+                <span className="hidden sm:inline font-sans text-[11.5px] font-medium text-muted-foreground">
+                  · Ch {currentModule.number}
+                </span>
+              )}
             </button>
 
             <div className="flex items-center gap-3">

@@ -12,7 +12,19 @@ export interface SlideVideoMatch {
   chapter: KhmerVideoChapter;
   slideNumber: number;
   href: string;
+  hasDirectVideo: boolean;
 }
+
+const MODULE_VIDEO_FALLBACK: Record<string, string> = {
+  ch01: "intro",
+  ch02: "basics",
+  ch03: "logic",
+  ch04: "logic",
+  ch05: "loops",
+  ch06: "collections",
+  ch07: "functions",
+  ch10: "oop",
+};
 
 export function getSlideNumberById(slideId: string): number {
   const idx = SLIDES.findIndex((s) => s.id === slideId);
@@ -23,12 +35,13 @@ export function getVideoMatchForSlide(
   slide: SlideData,
   explicitSlideNumber?: number
 ): SlideVideoMatch {
-  const video =
-    KHMER_MODULE_VIDEOS[slide.moduleId] ?? KHMER_MODULE_VIDEOS.intro;
+  const mappedKey = MODULE_VIDEO_FALLBACK[slide.moduleId];
+  const directVideo = mappedKey ? KHMER_MODULE_VIDEOS[mappedKey] : KHMER_MODULE_VIDEOS[slide.moduleId];
+  const video = directVideo ?? KHMER_MODULE_VIDEOS.intro;
   const slideNumber = explicitSlideNumber ?? getSlideNumberById(slide.id);
 
   let chapterIdx = video.chapters.findIndex(
-    (ch) => ch.slideId === slide.id || ch.slideNumber === slideNumber
+    (ch) => ch.slideId === slide.id
   );
   if (chapterIdx === -1) {
     chapterIdx = 0;
@@ -48,6 +61,7 @@ export function getVideoMatchForSlide(
     chapter,
     slideNumber,
     href,
+    hasDirectVideo: Boolean(directVideo),
   };
 }
 

@@ -442,7 +442,7 @@ interface Token {
 const KEYWORDS = new Set([
   "False", "None", "True", "and", "as", "break", "class", "continue", "def",
   "elif", "else", "except", "finally", "for", "from", "if", "import",
-  "in", "is", "not", "or", "pass", "raise", "return", "try", "while",
+  "in", "is", "lambda", "not", "or", "pass", "raise", "return", "try", "while", "with",
 ]);
 
 const MULTI_OPS = [
@@ -694,6 +694,7 @@ type ExprNode =
   | { type: "SetLit"; items: ExprNode[]; line: number }
   | { type: "DictLit"; pairs: Array<[ExprNode, ExprNode]>; line: number }
   | { type: "ListComp"; expr: ExprNode; targets: string[]; iter: ExprNode; cond: ExprNode | null; line: number }
+  | { type: "Lambda"; params: Array<{ name: string; defaultExpr: ExprNode | null }>; body: ExprNode; line: number }
   | { type: "Ternary"; body: ExprNode; test: ExprNode; orelse: ExprNode; line: number }
   | { type: "BoolOp"; op: "and" | "or"; left: ExprNode; right: ExprNode; line: number }
   | { type: "Unary"; op: string; arg: ExprNode; line: number }
@@ -720,7 +721,8 @@ type StmtNode =
   | { type: "For"; targets: string[]; iter: ExprNode; body: StmtNode[]; line: number }
   | { type: "Def"; name: string; params: Array<{ name: string; defaultExpr: ExprNode | null }>; body: StmtNode[]; line: number }
   | { type: "Class"; name: string; baseName: string | null; body: StmtNode[]; line: number }
-  | { type: "Try"; body: StmtNode[]; handlers: Array<{ excType: string | null; excAlias: string | null; body: StmtNode[] }>; finallyBody: StmtNode[]; line: number };
+  | { type: "Try"; body: StmtNode[]; handlers: Array<{ excType: string | null; excAlias: string | null; body: StmtNode[] }>; elseBody: StmtNode[]; finallyBody: StmtNode[]; line: number }
+  | { type: "With"; expr: ExprNode; alias: string | null; body: StmtNode[]; line: number };
 
 function parse(tokens: Token[]): { type: "Program"; body: StmtNode[] } {
   let idx = 0;
@@ -796,6 +798,7 @@ function parse(tokens: Token[]): { type: "Program"; body: StmtNode[] } {
       if (t.value === "def") return parseDef();
       if (t.value === "class") return parseClass();
       if (t.value === "try") return parseTry();
+      if (t.value === "with") return parseWith();
     }
     return parseSimpleStatement();
   }
@@ -957,6 +960,7 @@ function parse(tokens: Token[]): { type: "Program"; body: StmtNode[] } {
     const line = advance().line;
     const body = parseBlock();
     const handlers: Array<{ excType: string | null; excAlias: string | null; body: StmtNode[] }> = [];
+    let elseBody: StmtNode[] = [];
     let finallyBody: StmtNode[] = [];
     skipNewlines();
     while (peek().type === "KEYWORD" && peek().value === "except") {
@@ -973,11 +977,27 @@ function parse(tokens: Token[]): { type: "Program"; body: StmtNode[] } {
       handlers.push({ excType, excAlias, body: hBody });
       skipNewlines();
     }
+    if (peek().type === "KEYWORD" && peek().value === "else") {
+      advance();
+      elseBody = parseBlock();
+      skipNewlines();
+    }
     if (peek().type === "KEYWORD" && peek().value === "finally") {
       advance();
       finallyBody = parseBlock();
     }
-    return { type: "Try", body, handlers, finallyBody, line };
+    return { type: "Try", body, handlers, elseBody, finallyBody, line };
+  }
+
+  function parseWith(): StmtNode {
+    const line = advance().line;
+    const expr = parseExpr();
+    let alias: string | null = null;
+    if (match("KEYWORD", "as")) {
+      alias = String(expect("IDENT").value);
+    }
+    const body = parseBlock();
+    return { type: "With", expr, alias, body, line };
   }
 
   function parseTupleOrExpr(): ExprNode {
@@ -998,6 +1018,24 @@ function parse(tokens: Token[]): { type: "Program"; body: StmtNode[] } {
   }
 
   function parseExpr(): ExprNode {
+    if (peek().type === "KEYWORD" && peek().value === "lambda") {
+      const line = advance().line;
+      const params: Array<{ name: string; defaultExpr: ExprNode | null }> = [];
+      if (!(peek().type === "PUNCT" && peek().value === ":")) {
+        while (true) {
+          const pName = String(expect("IDENT").value);
+          let defaultExpr: ExprNode | null = null;
+          if (match("OP", "=")) {
+            defaultExpr = parseExpr();
+          }
+          params.push({ name: pName, defaultExpr });
+          if (!match("PUNCT", ",")) break;
+        }
+      }
+      expect("PUNCT", ":");
+      const body = parseExpr();
+      return { type: "Lambda", params, body, line };
+    }
     const expr = parseOr();
     if (peek().type === "KEYWORD" && peek().value === "if") {
       advance();
@@ -1314,6 +1352,13 @@ function createModules(): Record<string, PyModule> {
       ceil: mkBuiltin("ceil", ([x]) => Math.ceil(toNumber(x))),
       pow: mkBuiltin("pow", ([a, b]) => new PyFloat(Math.pow(toNumber(a), toNumber(b)))),
       fabs: mkBuiltin("fabs", ([x]) => new PyFloat(Math.abs(toNumber(x)))),
+      factorial: mkBuiltin("factorial", ([x]) => {
+        const n = Math.trunc(toNumber(x));
+        if (n < 0) throw new PyException("ValueError", "factorial() not defined for negative values");
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      }),
     },
   };
   const randomMod: PyModule = {
@@ -1333,7 +1378,81 @@ function createModules(): Record<string, PyModule> {
       }),
     },
   };
-  return { math: mathMod, random: randomMod };
+  const makeDateObj = (d: Date): PyModule => ({
+    __pyModule: true,
+    name: "datetime.date",
+    attrs: {
+      year: d.getFullYear(),
+      month: d.getMonth() + 1,
+      day: d.getDate(),
+      isoformat: mkBuiltin("isoformat", () => d.toISOString().slice(0, 10)),
+      strftime: mkBuiltin("strftime", ([fmt]) => {
+        const f = typeof fmt === "string" ? fmt : "%Y-%m-%d";
+        return f
+          .replace(/%Y/g, String(d.getFullYear()))
+          .replace(/%m/g, String(d.getMonth() + 1).padStart(2, "0"))
+          .replace(/%d/g, String(d.getDate()).padStart(2, "0"))
+          .replace(/%H/g, String(d.getHours()).padStart(2, "0"))
+          .replace(/%M/g, String(d.getMinutes()).padStart(2, "0"))
+          .replace(/%S/g, String(d.getSeconds()).padStart(2, "0"));
+      }),
+    },
+  });
+  const dateCls: PyModule = {
+    __pyModule: true,
+    name: "date",
+    attrs: {
+      today: mkBuiltin("today", () => makeDateObj(new Date())),
+    },
+  };
+  const datetimeCls: PyModule = {
+    __pyModule: true,
+    name: "datetime",
+    attrs: {
+      now: mkBuiltin("now", () => makeDateObj(new Date())),
+    },
+  };
+  const datetimeMod: PyModule = {
+    __pyModule: true,
+    name: "datetime",
+    attrs: {
+      date: dateCls,
+      datetime: datetimeCls,
+    },
+  };
+  const csvMod: PyModule = {
+    __pyModule: true,
+    name: "csv",
+    attrs: {
+      reader: mkBuiltin("reader", ([fileOrLines]) => {
+        let lines: string[] = [];
+        if (isPyModule(fileOrLines) && fileOrLines.attrs.readlines && isPyFunc(fileOrLines.attrs.readlines)) {
+          const raw = fileOrLines.attrs.readlines.fn!([]);
+          lines = toIterable(raw).map((l) => pyStr(l));
+        } else {
+          lines = toIterable(fileOrLines).map((l) => pyStr(l));
+        }
+        return lines
+          .map((l) => l.replace(/\r?\n$/, ""))
+          .filter((l) => l.length > 0)
+          .map((l) => l.split(",").map((cell) => cell.trim()));
+      }),
+      writer: mkBuiltin("writer", ([fileObj]) => ({
+        __pyModule: true,
+        name: "csv.writer",
+        attrs: {
+          writerow: mkBuiltin("writerow", ([row]) => {
+            const line = toIterable(row).map((c) => pyStr(c)).join(",") + "\n";
+            if (isPyModule(fileObj) && fileObj.attrs.write && isPyFunc(fileObj.attrs.write)) {
+              fileObj.attrs.write.fn!([line]);
+            }
+            return line.length;
+          }),
+        },
+      })),
+    },
+  };
+  return { math: mathMod, random: randomMod, datetime: datetimeMod, csv: csvMod };
 }
 
 function formatSpec(val: PyValue, spec: string): string {
@@ -1574,6 +1693,72 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
     ValueError: mkBuiltin("ValueError", ([m = ""]) => new PyException("ValueError", pyStr(m)), "ValueError"),
     TypeError: mkBuiltin("TypeError", ([m = ""]) => new PyException("TypeError", pyStr(m)), "TypeError"),
     ZeroDivisionError: mkBuiltin("ZeroDivisionError", ([m = ""]) => new PyException("ZeroDivisionError", pyStr(m)), "ZeroDivisionError"),
+    FileNotFoundError: mkBuiltin("FileNotFoundError", ([m = ""]) => new PyException("FileNotFoundError", pyStr(m)), "FileNotFoundError"),
+    open: (() => {
+      const vfs = new Map<string, string>([
+        ["notes.txt", "Welcome to Python!\nFile handling is easy.\nPractice every day.\n"],
+        ["students.csv", "name,score,grade\nDara,92,A\nMina,85,B\nSokha,78,C\n"],
+      ]);
+      return mkBuiltin("open", ([pathVal, modeVal = "r"]) => {
+        const filename = pyStr(pathVal);
+        const mode = pyStr(modeVal);
+        if (mode.includes("w")) {
+          vfs.set(filename, "");
+        } else if (mode.includes("a")) {
+          if (!vfs.has(filename)) vfs.set(filename, "");
+        } else if (!vfs.has(filename)) {
+          throw new PyException("FileNotFoundError", `[Errno 2] No such file or directory: '${filename}'`);
+        }
+        let closed = false;
+        let lineCursor = 0;
+        const ensureOpen = () => {
+          if (closed) throw new PyException("ValueError", "I/O operation on closed file.");
+        };
+        const fileObj: PyModule = {
+          __pyModule: true,
+          name: `TextIOWrapper(${filename})`,
+          attrs: {
+            name: filename,
+            mode,
+            read: mkBuiltin("read", () => {
+              ensureOpen();
+              return vfs.get(filename) ?? "";
+            }),
+            readline: mkBuiltin("readline", () => {
+              ensureOpen();
+              const content = vfs.get(filename) ?? "";
+              const lines = content ? content.match(/[^\n]*\n?/g)?.filter(Boolean) ?? [] : [];
+              if (lineCursor >= lines.length) return "";
+              return lines[lineCursor++];
+            }),
+            readlines: mkBuiltin("readlines", () => {
+              ensureOpen();
+              const content = vfs.get(filename) ?? "";
+              return content ? content.match(/[^\n]*\n?/g)?.filter(Boolean) ?? [] : [];
+            }),
+            write: mkBuiltin("write", ([textVal]) => {
+              ensureOpen();
+              const text = pyStr(textVal);
+              vfs.set(filename, (vfs.get(filename) ?? "") + text);
+              return text.length;
+            }),
+            close: mkBuiltin("close", () => {
+              closed = true;
+              return null;
+            }),
+          },
+        };
+        return fileObj;
+      });
+    })(),
+    map: mkBuiltin("map", ([fn, seq]) => {
+      const items = toIterable(seq);
+      return items.map((item) => invokeCallable(fn, [item], {}));
+    }),
+    filter: mkBuiltin("filter", ([fn, seq]) => {
+      const items = toIterable(seq);
+      return items.filter((item) => pyTruthy(invokeCallable(fn, [item], {})));
+    }),
   };
 
   for (const [k, v] of Object.entries(builtins)) {
@@ -1810,9 +1995,11 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
           return;
         }
         case "Try": {
+          let hadError = false;
           try {
             execBlock(stmt.body, env);
           } catch (err) {
+            hadError = true;
             if (err instanceof PyException) {
               let handled = false;
               for (const h of stmt.handlers) {
@@ -1828,8 +2015,25 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
               throw err;
             }
           } finally {
+            if (!hadError && stmt.elseBody.length > 0) {
+              execBlock(stmt.elseBody, env);
+            }
             if (stmt.finallyBody.length > 0) {
               execBlock(stmt.finallyBody, env);
+            }
+          }
+          return;
+        }
+        case "With": {
+          const ctx = evalExpr(stmt.expr, env);
+          if (stmt.alias) {
+            env.set(stmt.alias, ctx);
+          }
+          try {
+            execBlock(stmt.body, env);
+          } finally {
+            if (isPyModule(ctx) && ctx.attrs.close && isPyFunc(ctx.attrs.close)) {
+              ctx.attrs.close.fn!([]);
             }
           }
           return;
@@ -2030,6 +2234,17 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
         case "clear": target.entries.clear(); return null;
       }
     }
+    if (target instanceof PyTuple) {
+      switch (attr) {
+        case "count":
+          return target.items.filter((x) => pyEquals(x, args[0])).length;
+        case "index": {
+          const idx = target.items.findIndex((x) => pyEquals(x, args[0]));
+          if (idx === -1) throw new PyException("ValueError", "tuple.index(x): x not in tuple");
+          return idx;
+        }
+      }
+    }
     if (target instanceof PySet) {
       switch (attr) {
         case "add": target.add(args[0]); return null;
@@ -2039,6 +2254,19 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
           return null;
         case "discard": target.delete(args[0]); return null;
         case "clear": target.map.entries.clear(); return null;
+        case "union": {
+          const out = new PySet(target.values());
+          for (const v of toIterable(args[0])) out.add(v);
+          return out;
+        }
+        case "intersection": {
+          const other = new PySet(toIterable(args[0]));
+          return new PySet(target.values().filter((v) => other.has(v)));
+        }
+        case "difference": {
+          const other = new PySet(toIterable(args[0]));
+          return new PySet(target.values().filter((v) => !other.has(v)));
+        }
       }
     }
     if (target instanceof PySuper) {
@@ -2201,6 +2429,16 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
           d.set(evalExpr(kNode, env), evalExpr(vNode, env));
         }
         return d;
+      }
+      case "Lambda": {
+        const fnObj: PyCallable = {
+          __pyFunc: true,
+          name: "<lambda>",
+          params: node.params,
+          body: [{ type: "Return", value: node.body, line: node.line }],
+          closure: env,
+        };
+        return fnObj;
       }
       case "ListComp": {
         const items = toIterable(evalExpr(node.iter, env));

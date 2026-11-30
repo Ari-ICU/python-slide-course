@@ -1,8 +1,7 @@
 "use client";
 
-import React from "react";
-import { LayoutGrid } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import React, { useMemo, useState } from "react";
+import { BookOpen, Search, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -27,40 +26,140 @@ export function OverviewDialog({
   currentIdx,
   onSelectSlide,
 }: OverviewDialogProps) {
+  const [query, setQuery] = useState("");
+  const [activeChapter, setActiveChapter] = useState<string>("all");
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const groupedModules = useMemo(() => {
+    return MODULES.filter((m) => activeChapter === "all" || m.id === activeChapter)
+      .map((mod) => {
+        const slides = SLIDES.map((slide, idx) => ({ slide, idx })).filter(
+          ({ slide }) => {
+            if (slide.id === "welcome") return false;
+            if (slide.moduleId !== mod.id) return false;
+            if (!normalizedQuery) return true;
+            return (
+              slide.title.toLowerCase().includes(normalizedQuery) ||
+              slide.badge.toLowerCase().includes(normalizedQuery) ||
+              mod.title.toLowerCase().includes(normalizedQuery)
+            );
+          }
+        );
+        return { mod, slides };
+      })
+      .filter((group) => group.slides.length > 0);
+  }, [activeChapter, normalizedQuery]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
-        <DialogHeader className="border-b px-6 py-4">
-          <DialogTitle className="flex items-center gap-2 text-base">
-            <LayoutGrid className="size-4 text-blue-600 dark:text-blue-400" />
-            Course Slide Overview ({SLIDES.length} Slides)
-          </DialogTitle>
-          <DialogDescription>
-            Click any slide card below to jump directly to that topic.
-          </DialogDescription>
+      <DialogContent className="flex max-h-[86vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
+        <DialogHeader className="border-b border-border/70 px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+            <div>
+              <DialogTitle className="flex items-center gap-2 text-base font-bold">
+                <BookOpen className="size-4 text-primary" />
+                Course Contents
+                <span className="font-mono text-xs font-medium text-muted-foreground">
+                  ({SLIDES.length} slides · 11 chapters)
+                </span>
+              </DialogTitle>
+              <DialogDescription className="mt-0.5 text-xs">
+                Search by topic or section number (e.g. 6.8, lambda, pandas) and click to jump.
+              </DialogDescription>
+            </div>
+          </div>
+
+          {/* Search Bar & Chapter Filter Pills */}
+          <div className="mt-3 flex flex-col gap-2.5">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search lessons, topics, or section numbers..."
+                className="h-9 w-full rounded-lg border border-border/80 bg-muted/35 pl-8.5 pr-8 text-sm text-foreground placeholder:text-muted-foreground/75 focus:border-primary/60 focus:bg-background focus:outline-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveChapter("all")}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  activeChapter === "all"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                All
+              </button>
+              {MODULES.map((mod) => {
+                const selected = activeChapter === mod.id;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => setActiveChapter(mod.id)}
+                    title={`Chapter ${mod.number}: ${mod.title}`}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs font-semibold transition-colors cursor-pointer",
+                      selected
+                        ? "bg-foreground text-background"
+                        : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{ backgroundColor: mod.color }}
+                    />
+                    {mod.number}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 max-h-[68vh] px-6 py-4">
+        <ScrollArea className="max-h-[60vh] flex-1 px-6 py-4">
           <div className="space-y-6 pb-2">
-            {MODULES.map((mod) => {
-              const modSlides = SLIDES.map((s, idx) => ({ slide: s, idx })).filter(
-                (x) => x.slide.moduleId === mod.id
-              );
-              return (
+            {groupedModules.length === 0 ? (
+              <div className="py-12 text-center text-sm text-muted-foreground">
+                No slides matched &ldquo;{query}&rdquo;. Try searching a chapter number or keyword.
+              </div>
+            ) : (
+              groupedModules.map(({ mod, slides }) => (
                 <div key={mod.id} className="space-y-2.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 border-b border-border/50 pb-1.5">
                     <span
-                      className="size-2.5 rounded-full"
+                      className="size-2 rounded-full"
                       style={{ backgroundColor: mod.color }}
                     />
                     <span className="font-mono text-xs font-bold text-muted-foreground">
-                      MODULE {mod.number}
+                      CH {mod.number}
                     </span>
-                    <span className="text-sm font-semibold">{mod.title}</span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {mod.title}
+                    </span>
+                    <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                      {slides.length} slides
+                    </span>
                   </div>
 
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {modSlides.map(({ slide, idx }) => {
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {slides.map(({ slide, idx }) => {
                       const active = idx === currentIdx;
                       return (
                         <button
@@ -71,33 +170,30 @@ export function OverviewDialog({
                             onOpenChange(false);
                           }}
                           className={cn(
-                            "flex flex-col justify-between rounded-xl border p-3 text-left transition-all cursor-pointer hover:border-blue-500/60 hover:bg-muted/40",
+                            "group flex flex-col justify-between rounded-xl border p-3 text-left transition-all cursor-pointer",
                             active
-                              ? "border-blue-600 bg-blue-500/8 ring-2 ring-blue-500/20"
-                              : "border-border bg-card"
+                              ? "border-primary bg-primary/[0.06] ring-1 ring-primary/30"
+                              : "border-border/70 bg-card hover:border-primary/45 hover:bg-muted/35"
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-bold text-muted-foreground">
+                            <span className="font-mono text-[11px] font-semibold text-muted-foreground">
                               #{String(idx + 1).padStart(2, "0")}
                             </span>
-                            <Badge variant="outline" className="text-[10px]">
-                              {slide.layout}
-                            </Badge>
+                            <span className="text-[10.5px] text-muted-foreground">
+                              {slide.notes.duration}
+                            </span>
                           </div>
-                          <div className="mt-1.5 text-sm font-semibold leading-snug text-foreground">
+                          <div className="mt-1.5 text-[13.5px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
                             {slide.title}
-                          </div>
-                          <div className="mt-1 text-[11px] text-muted-foreground">
-                            {slide.notes.duration} • {slide.badge}
                           </div>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              );
-            })}
+              ))
+            )}
           </div>
         </ScrollArea>
       </DialogContent>

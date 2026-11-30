@@ -76,6 +76,7 @@ interface ModuleIntroSlideProps {
   hideVideo?: boolean;
   isPrint?: boolean;
   onStartModule?: () => void;
+  onJumpLesson?: (offset: number) => void;
 }
 
 export function ModuleIntroSlide({
@@ -85,6 +86,7 @@ export function ModuleIntroSlide({
   hideVideo = false,
   isPrint = false,
   onStartModule,
+  onJumpLesson,
 }: ModuleIntroSlideProps) {
   const khmerVideo = moduleId ? KHMER_MODULE_VIDEOS[moduleId] : undefined;
 
@@ -204,39 +206,46 @@ export function ModuleIntroSlide({
       </div>
 
       {/* ── Lesson Roadmap + CTA ─────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/40 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-foreground/55">
-            Inside this module:
+      <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-muted/35 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+            Chapter Lessons ({intro.lessons.length})
           </span>
-          <div className="flex flex-wrap gap-1.5">
-            {intro.lessons.map((lesson) => (
-              <div
-                key={lesson.part}
-                className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/70 px-2.5 py-1 shadow-sm"
-              >
-                <span className="font-mono text-[11px] font-bold text-primary">
-                  {lesson.part}
-                </span>
-                <span className="text-[12px] font-medium text-foreground/80">
-                  {lesson.title}
-                </span>
-              </div>
-            ))}
-          </div>
+          {onStartModule && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={onStartModule}
+              className="shrink-0 gap-1.5 bg-blue-600 px-3.5 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+            >
+              Start Chapter
+              <ArrowRight className="size-3.5" />
+            </Button>
+          )}
         </div>
 
-        {onStartModule && (
-          <Button
-            type="button"
-            size="sm"
-            onClick={onStartModule}
-            className="shrink-0 gap-1.5 bg-blue-600 px-4 text-white shadow-sm hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-          >
-            Start Module
-            <ArrowRight className="size-3.5" />
-          </Button>
-        )}
+        <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          {intro.lessons.map((lesson, idx) => (
+            <button
+              key={lesson.part}
+              type="button"
+              disabled={!onJumpLesson}
+              onClick={() => onJumpLesson?.(idx + 1)}
+              className={cn(
+                "flex items-center gap-2 rounded-lg border border-border/60 bg-background/80 px-2.5 py-1.5 text-left transition-colors",
+                onJumpLesson &&
+                  "cursor-pointer hover:border-primary/50 hover:bg-background"
+              )}
+            >
+              <span className="font-mono text-[11px] font-bold text-primary shrink-0">
+                {lesson.part}
+              </span>
+              <span className="truncate text-[12.5px] font-medium text-foreground/85">
+                {lesson.title}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
