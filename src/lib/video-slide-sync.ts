@@ -35,13 +35,19 @@ export function getVideoMatchForSlide(
   slide: SlideData,
   explicitSlideNumber?: number
 ): SlideVideoMatch {
-  const mappedKey = MODULE_VIDEO_FALLBACK[slide.moduleId];
-  const directVideo = mappedKey ? KHMER_MODULE_VIDEOS[mappedKey] : KHMER_MODULE_VIDEOS[slide.moduleId];
-  const video = directVideo ?? KHMER_MODULE_VIDEOS.intro;
+  const directVideo =
+    KHMER_MODULE_VIDEOS[slide.moduleId] ??
+    (MODULE_VIDEO_FALLBACK[slide.moduleId]
+      ? KHMER_MODULE_VIDEOS[MODULE_VIDEO_FALLBACK[slide.moduleId]]
+      : undefined);
+  const video =
+    directVideo ??
+    KHMER_MODULE_VIDEOS.ch01 ??
+    Object.values(KHMER_MODULE_VIDEOS)[0];
   const slideNumber = explicitSlideNumber ?? getSlideNumberById(slide.id);
 
   let chapterIdx = video.chapters.findIndex(
-    (ch) => ch.slideId === slide.id
+    (ch) => ch.slideId === slide.id || ch.slideNumber === slideNumber
   );
   if (chapterIdx === -1) {
     chapterIdx = 0;
@@ -69,7 +75,10 @@ export function getPrimarySlideForChapter(
   moduleId: string,
   chapterIdx: number
 ): { slide: SlideData; slideNumber: number } {
-  const video = KHMER_MODULE_VIDEOS[moduleId] ?? KHMER_MODULE_VIDEOS.intro;
+  const video =
+    KHMER_MODULE_VIDEOS[moduleId] ??
+    KHMER_MODULE_VIDEOS.ch01 ??
+    Object.values(KHMER_MODULE_VIDEOS)[0];
   const chapter = video.chapters[chapterIdx] ?? video.chapters[0];
 
   if (chapter?.slideId) {

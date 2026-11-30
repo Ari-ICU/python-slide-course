@@ -176,8 +176,19 @@ function parseLocationTarget(): { moduleId: string | null; seekSec: number | nul
   return { moduleId: queryMod, seekSec: querySeek };
 }
 
+const DEFAULT_MODULE_ID = MODULES[0]?.id ?? "ch01";
+
+function getVideoByModuleId(moduleId: string) {
+  return (
+    KHMER_MODULE_VIDEOS[moduleId] ??
+    KHMER_MODULE_VIDEOS[DEFAULT_MODULE_ID] ??
+    Object.values(KHMER_MODULE_VIDEOS)[0]
+  );
+}
+
 function findChapterIndexAtTime(moduleId: string, sec: number): number {
-  const v = KHMER_MODULE_VIDEOS[moduleId] ?? KHMER_MODULE_VIDEOS.intro;
+  const v = getVideoByModuleId(moduleId);
+  if (!v) return 0;
   let idx = 0;
   for (let i = 0; i < v.chapters.length; i++) {
     if (sec >= v.chapters[i].start - 0.25) {
@@ -190,7 +201,7 @@ function findChapterIndexAtTime(moduleId: string, sec: number): number {
 type StudyTab = "chapters" | "transcript";
 
 export function KhmerVideosWorkspace() {
-  const [activeModuleId, setActiveModuleId] = useState<string>("intro");
+  const [activeModuleId, setActiveModuleId] = useState<string>(DEFAULT_MODULE_ID);
   const [activeChapterIdx, setActiveChapterIdx] = useState<number>(0);
   const [syncedSlideNumber, setSyncedSlideNumber] = useState<number>(1);
   const [syncSlides, setSyncSlides] = useState<boolean>(true);
@@ -226,8 +237,7 @@ export function KhmerVideosWorkspace() {
   const nextModule =
     activeModuleIndex < MODULES.length - 1 ? MODULES[activeModuleIndex + 1] : null;
 
-  const video =
-    KHMER_MODULE_VIDEOS[activeModule.id] ?? KHMER_MODULE_VIDEOS.intro;
+  const video = getVideoByModuleId(activeModule.id);
   const effectiveDuration = duration > 0 ? duration : video.durationSec;
 
   const fullVideoUrl = `${BASE_PATH}${video.videoSrc}`;
@@ -332,7 +342,7 @@ export function KhmerVideosWorkspace() {
         scroll?: boolean;
       }
     ) => {
-      const resolved = resolveModuleId(nextModuleId) ?? "intro";
+      const resolved = resolveModuleId(nextModuleId) ?? DEFAULT_MODULE_ID;
       const targetSec = options?.seekSec ?? null;
       const chIdx =
         targetSec !== null ? findChapterIndexAtTime(resolved, targetSec) : 0;
@@ -415,7 +425,7 @@ export function KhmerVideosWorkspace() {
       // Priority 1: Explicit handoff from a Slide in SlideDeck / SlideRenderer
       const pending = consumePendingVideoTarget();
       if (pending) {
-        const mod = resolveModuleId(pending.moduleId) ?? "intro";
+        const mod = resolveModuleId(pending.moduleId) ?? DEFAULT_MODULE_ID;
         const chIdx = findChapterIndexAtTime(mod, pending.seekSec);
         pendingSeekRef.current = pending.seekSec;
         pendingAutoPlayRef.current = Boolean(pending.autoPlay);
@@ -444,7 +454,7 @@ export function KhmerVideosWorkspace() {
       if (!initialMod && prefs?.lastModuleId) {
         initialMod = resolveModuleId(prefs.lastModuleId);
       }
-      const finalMod = initialMod ?? "intro";
+      const finalMod = initialMod ?? DEFAULT_MODULE_ID;
 
       const seekSec = locTarget.seekSec;
       const initialChIdx =

@@ -137,10 +137,10 @@ export function SlideRenderer({
                   Scratchpad
                 </Link>
                 <Link
-                  href="/videos/#intro"
+                  href="/videos/#ch01"
                   onClick={() =>
                     savePendingVideoTarget({
-                      moduleId: "intro",
+                      moduleId: "ch01",
                       chapterIdx: 0,
                       seekSec: 0,
                       slideNumber: 1,
