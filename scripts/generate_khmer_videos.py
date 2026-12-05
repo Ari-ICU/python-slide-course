@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
 import math
@@ -23,6 +24,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -138,6 +142,120 @@ def build_khmer_narration(slide: dict[str, Any], mod: dict[str, Any]) -> list[st
     return cues
 
 
+PHONETIC_PAIRS = [
+    ("Object-Oriented Programming", "អាប់ជិក អូរៀនធីត ប្រូក្រាមមីង"),
+    ("Add python.exe to PATH", "អែដ ផាយថន ដត អ៊ីអិចអ៊ី ធូ ផាស"),
+    ("Visual Studio Code", "វីស៊ួល ស្ទូឌីយ៉ូ កូដ"),
+    ("ZeroDivisionError", "ហ្ស៊ីរ៉ូ ឌីវីសិន អេរ័រ"),
+    ("ValueError", "វ៉ាល់យូ អេរ័រ"),
+    ("IndexError", "អ៊ីនដិច អេរ័រ"),
+    ("TypeError", "ថាយ អេរ័រ"),
+    ("KeyError", "ឃី អេរ័រ"),
+    ("FileNotFoundError", "ហ្វាល ណត ហ្វោន អេរ័រ"),
+    ("Data Structures", "ដាតា ស្ត្រាក់ឈ័រ"),
+    ("Data Types", "ដាតា ថាយ"),
+    ("Install Now", "អ៊ីនស្តល ណោ"),
+    ("VS Code", "វី អេស កូដ"),
+    ("Windows", "វីនដូ"),
+    ("macOS", "ម៉ាក់ អូ អេស"),
+    ("Terminal", "ធើមីណល"),
+    ("Dictionary", "ឌីកសិនណឺរី"),
+    ("Dictionaries", "ឌីកសិនណឺរី"),
+    ("Variables", "វ៉ೇರៀបល"),
+    ("Variable", "វ៉ೇರៀបល"),
+    ("Functions", "ហ្វាំងសិន"),
+    ("Function", "ហ្វាំងសិន"),
+    ("Exceptions", "អិចសិបសិន"),
+    ("Exception", "អិចសិបសិន"),
+    ("Inheritance", "អ៊ីនហេរីធិន"),
+    ("Polymorphism", "ផូលីម័រហ្វីសឹម"),
+    ("Encapsulation", "អ៊ីនខាប់ស៊ូលេសិន"),
+    ("Libraries", "ឡាយប្រឺរី"),
+    ("Modules", "ម៉ូឌុល"),
+    ("Module", "ម៉ូឌុល"),
+    ("Strings", "ស្ទ្រីង"),
+    ("String", "ស្ទ្រីង"),
+    ("f-strings", "អេហ្វ ស្ទ្រីង"),
+    ("f-string", "អេហ្វ ស្ទ្រីង"),
+    ("python3", "ផាយថន បី"),
+    ("Python", "ផាយថន"),
+    ("python", "ផាយថន"),
+    ("version", "វើសិន"),
+    ("continue", "ខន់ធីនញូ"),
+    ("Boolean", "ប៊ូលៀន"),
+    ("Slicing", "ស្លាយស៊ីង"),
+    ("Tuples", "ធូផល"),
+    ("Tuple", "ធូផល"),
+    ("Sets", "សិត"),
+    ("Lists", "លីស"),
+    ("List", "លីស"),
+    ("Loops", "លូប"),
+    ("Loop", "លូប"),
+    ("Class", "ខ្លាស"),
+    ("class", "ខ្លាស"),
+    ("Object", "អាប់ជិក"),
+    ("print", "ព្រីន"),
+    ("input", "អ៊ីនភុត"),
+    ("range", "រេនជ៍"),
+    ("float", "ហ្វ្លូត"),
+    ("while", "វ៉ាល"),
+    ("break", "ប្រេក"),
+    ("return", "រីធើន"),
+    ("except", "អិចសិប"),
+    ("import", "អ៊ីមផត"),
+    ("lambda", "ឡាំដា"),
+    ("True", "ធ្រូ"),
+    ("False", "ហ្វលស៍"),
+    ("None", "ណាន់"),
+    ("elif", "អែល អ៊ីហ្វ"),
+    ("else", "អែលស៍"),
+    ("init", "អ៊ីនីត"),
+    ("self", "សែលហ្វ៍"),
+    ("super", "ស៊ូភើ"),
+    ("NumPy", "ណាំផាយ"),
+    ("Pandas", "ផេនដាស"),
+    ("Matplotlib", "ម៉ាតផ្លតលីប"),
+    ("JSON", "ជេសុន"),
+    ("CSV", "ស៊ី អេស វី"),
+    ("OOP", "អូ អូ ភី"),
+    ("IDE", "អាយ ឌី អ៊ី"),
+    ("def", "ដេហ្វ"),
+    ("try", "ត្រាយ"),
+    ("int", "អ៊ីន"),
+    ("str", "អេស ធី អរ"),
+    ("bool", "ប៊ូល"),
+    ("for", "ហ្វ័រ"),
+    ("if", "អ៊ីហ្វ"),
+]
+
+
+def to_tts_khmer(text: str) -> str:
+    out = text
+    for eng, kh in PHONETIC_PAIRS:
+        pattern = r"(?<![A-Za-z0-9_])" + re.escape(eng) + r"(?![A-Za-z0-9_])"
+        out = re.sub(pattern, f" {kh} ", out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+def split_gtts_chunks(text: str, max_chars: int = 175) -> list[str]:
+    if len(text) <= max_chars:
+        return [text]
+    words = text.split(" ")
+    chunks: list[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip() if cur else w
+        if len(cand) <= max_chars:
+            cur = cand
+        else:
+            if cur:
+                chunks.append(cur)
+            cur = w
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
 def get_elevenlabs_client_and_voice(voice_id_override: str | None) -> tuple[Any, str]:
     api_key = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("XI_API_KEY")
     if not api_key:
@@ -178,23 +296,66 @@ def get_elevenlabs_client_and_voice(voice_id_override: str | None) -> tuple[Any,
     return client, voice_id
 
 
-def synthesize_cue(client: Any, voice_id: str, text: str, model_id: str, out_mp3: Path) -> Path:
-    text_hash = hashlib.sha1(f"{voice_id}|{model_id}|{text}".encode("utf-8")).hexdigest()[:12]
-    cached_path = out_mp3.with_name(f"{out_mp3.stem}_{text_hash}.mp3")
-    if cached_path.exists() and cached_path.stat().st_size > 1000:
+def cue_cache_path(tts_engine: str, voice_id: str, model_id: str, text: str, out_mp3: Path) -> Path:
+    text_hash = hashlib.sha1(f"{tts_engine}|{voice_id}|{model_id}|{text}".encode("utf-8")).hexdigest()[:12]
+    return out_mp3.with_name(f"{out_mp3.stem}_{text_hash}.mp3")
+
+
+def synthesize_cue(
+    tts_engine: str,
+    client: Any,
+    voice_id: str,
+    text: str,
+    model_id: str,
+    out_mp3: Path,
+) -> Path:
+    cached_path = cue_cache_path(tts_engine, voice_id, model_id, text, out_mp3)
+    if cached_path.exists() and cached_path.stat().st_size > 800:
         return cached_path
 
     AUDIO_CACHE.mkdir(parents=True, exist_ok=True)
-    audio_stream = client.text_to_speech.convert(
-        voice_id=voice_id,
-        text=text,
-        model_id=model_id,
-        output_format="mp3_22050_32",
-    )
-    with cached_path.open("wb") as f:
-        for chunk in audio_stream:
-            if chunk:
-                f.write(chunk)
+    if tts_engine == "elevenlabs":
+        audio_stream = client.text_to_speech.convert(
+            voice_id=voice_id,
+            text=text,
+            model_id=model_id,
+            output_format="mp3_22050_32",
+        )
+        with cached_path.open("wb") as f:
+            for chunk in audio_stream:
+                if chunk:
+                    f.write(chunk)
+        return cached_path
+
+    # Free Google Khmer TTS fallback with Khmer phonetic Python pronunciation
+    spoken = to_tts_khmer(text)
+    chunks = split_gtts_chunks(spoken, 175)
+    buf = bytearray()
+    for ch in chunks:
+        q = urllib.parse.quote(ch)
+        url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl=km&client=tw-ob&q={q}"
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(
+                    url,
+                    headers={
+                        "User-Agent": (
+                            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+                        )
+                    },
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = resp.read()
+                    if len(data) > 400:
+                        buf.extend(data)
+                        break
+            except Exception:
+                time.sleep(0.45 * (attempt + 1))
+        else:
+            raise RuntimeError(f"Failed Google Khmer TTS fetch for: {out_mp3.name}")
+
+    cached_path.write_bytes(bytes(buf))
     return cached_path
 
 
@@ -301,20 +462,24 @@ def render_slide_frame(
     badge_str = f"SLIDE #{slide['slideNumber']:02d} / {total_slides}"
     draw.text((52, 36), badge_str, fill=(255, 255, 255, 255), font=bold_font)
 
-    # Header title (Pango for Khmer + English)
+    # Chapter slide pills on top right
+    mod_slides = mod["slides"]
+    max_pills = len(mod_slides)
+    pill_w = 24
+    start_x = WIDTH - 38 - max_pills * (pill_w + 4)
+
+    # Header title (Pango for Khmer + English, constrained before pills)
     header_title = render_pango_text(
         f"{mod['number']} · {clean_markdown(slide['title'])}",
-        width_px=860,
+        width_px=max(360, start_x - 216),
         font_desc="Khmer Sangam MN Bold 15",
         fg_hex="#F8FAFC",
     )
-    img.alpha_composite(header_title, (204, 30))
+    img.alpha_composite(
+        header_title.crop((0, 0, min(max(360, start_x - 216), header_title.width), min(36, header_title.height))),
+        (204, 30),
+    )
 
-    # Chapter slide pills on top right
-    mod_slides = mod["slides"]
-    max_pills = min(len(mod_slides), 9)
-    pill_w = 24
-    start_x = WIDTH - 38 - max_pills * (pill_w + 4)
     cur_local_idx = next((i for i, s in enumerate(mod_slides) if s["id"] == slide["id"]), 0)
     for i in range(max_pills):
         px = start_x + i * (pill_w + 4)
@@ -412,13 +577,17 @@ def render_slide_frame(
         outline=(16, 185, 129, 140),
         width=1,
     )
+    draw.polygon(
+        [(right_x1 + 18, out_y1 + 15), (right_x1 + 18, out_y1 + 27), (right_x1 + 28, out_y1 + 21)],
+        fill=(52, 211, 153, 255),
+    )
     out_hdr = render_pango_text(
-        "▶ Terminal Output / មេរៀនសង្ខេប",
-        width_px=560,
+        "Terminal Output / មេរៀនសង្ខេប",
+        width_px=540,
         font_desc="Khmer Sangam MN Bold 12",
         fg_hex="#34D399",
     )
-    img.alpha_composite(out_hdr, (right_x1 + 18, out_y1 + 12))
+    img.alpha_composite(out_hdr, (right_x1 + 36, out_y1 + 12))
     out_text = slide.get("expectedOutput") or f"{mod['titleKh']} — {slide['badge']}"
     out_body = render_pango_text(
         out_text[:170],
@@ -463,13 +632,15 @@ def render_slide_frame(
 def render_module_video(
     mod: dict[str, Any],
     total_slides: int,
+    tts_engine: str,
     client: Any,
     voice_id: str,
     model_id: str,
+    render_only: bool = False,
 ) -> dict[str, Any]:
     mod_id = mod["id"]
     mod_num = mod["number"]
-    print(f"\n=== Generating Chapter {mod_num}: {mod['title']} ({mod['slideCount']} slides) ===")
+    print(f"=== Rendering Chapter {mod_num}: {mod['title']} ({mod['slideCount']} slides) ===", flush=True)
 
     OUT_VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
     FRAMES_CACHE.mkdir(parents=True, exist_ok=True)
@@ -482,28 +653,33 @@ def render_module_video(
 
     with tempfile.TemporaryDirectory(prefix=f"vid_{mod_id}_") as tmp_dir_str:
         tmp_dir = Path(tmp_dir_str)
-        total_cues_est = sum(3 for _ in mod["slides"])
+        all_cues = [build_khmer_narration(s, mod) for s in mod["slides"]]
+        total_cues_est = max(1, sum(len(c) for c in all_cues))
         cue_counter = 0
 
-        for s_idx, slide in enumerate(mod["slides"]):
+        for s_idx, (slide, narration_cues) in enumerate(zip(mod["slides"], all_cues)):
             slide_start = cursor_sec
+            slide_num_str = f"{slide['slideNumber']:02d}"
             chapters.append(
                 {
                     "slideNumber": slide["slideNumber"],
                     "slideId": slide["id"],
-                    "title": f"ស្លាយ {to_kh_num(f'{slide[\"slideNumber\"]:02d}')}៖ {slide['title']}",
+                    "title": f"ស្លាយ {to_kh_num(slide_num_str)}៖ {slide['title']}",
                     "heading": clean_markdown(slide.get("lead") or slide["title"])[:140],
                     "start": round(slide_start, 2),
                     "timeLabel": fmt_time_label(slide_start),
                 }
             )
 
-            narration_cues = build_khmer_narration(slide, mod)
             for c_idx, cue_text in enumerate(narration_cues):
                 cue_counter += 1
                 raw_mp3 = AUDIO_CACHE / f"{slide['id']}_c{c_idx}.mp3"
-                audio_path = synthesize_cue(client, voice_id, cue_text, model_id, raw_mp3)
-                dur = probe_duration(audio_path)
+                if render_only:
+                    audio_path = cue_cache_path(tts_engine, voice_id, model_id, cue_text, raw_mp3)
+                    if not audio_path.exists():
+                        raise FileNotFoundError(f"Missing cached audio: {audio_path}")
+                else:
+                    audio_path = synthesize_cue(tts_engine, client, voice_id, cue_text, model_id, raw_mp3)
 
                 frame_png = tmp_dir / f"{slide['id']}_c{c_idx}.png"
                 render_slide_frame(
@@ -511,7 +687,7 @@ def render_module_video(
                     mod=mod,
                     total_slides=total_slides,
                     subtitle_text=cue_text,
-                    progress_ratio=cue_counter / max(1, total_cues_est),
+                    progress_ratio=cue_counter / total_cues_est,
                     out_png=frame_png,
                 )
 
@@ -520,6 +696,14 @@ def render_module_video(
                     Image.open(frame_png).save(poster_png, "PNG")
 
                 seg_mp4 = tmp_dir / f"seg_{len(segments):03d}.mp4"
+                af = (
+                    "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB:"
+                    "stop_periods=-1:stop_silence=0.08:stop_threshold=-45dB,"
+                    "asetrate=24000*1.03,aresample=24000,atempo=1.04,"
+                    "equalizer=f=230:width_type=o:w=1.2:g=1.5,"
+                    "equalizer=f=3500:width_type=o:w=1.3:g=1.8,"
+                    "apad=pad_dur=0.28"
+                )
                 subprocess.run(
                     [
                         "ffmpeg",
@@ -530,8 +714,12 @@ def render_module_video(
                         str(frame_png),
                         "-i",
                         str(audio_path),
+                        "-af",
+                        af,
                         "-c:v",
                         "libx264",
+                        "-preset",
+                        "veryfast",
                         "-tune",
                         "stillimage",
                         "-r",
@@ -554,7 +742,7 @@ def render_module_video(
                     stderr=subprocess.DEVNULL,
                 )
                 seg_dur = probe_duration(seg_mp4)
-                vtt_cues.append((cursor_sec + 0.08, cursor_sec + max(0.3, seg_dur - 0.08), cue_text))
+                vtt_cues.append((cursor_sec + 0.06, cursor_sec + max(0.3, seg_dur - 0.12), cue_text))
                 cursor_sec += seg_dur
                 segments.append(seg_mp4)
 
@@ -593,8 +781,9 @@ def render_module_video(
         vtt_lines.append("")
     out_vtt.write_text("\n".join(vtt_lines), encoding="utf-8")
 
-    final_dur = probe_duration(OUT_VIDEOS_DIR / f"chapter-{mod_num}-kh.mp4")
-    print(f"  -> {out_mp4.name} ({fmt_time_label(final_dur)}) + {out_vtt.name} + {poster_png.name}")
+    final_dur = probe_duration(out_mp4)
+    size_mb = out_mp4.stat().st_size / (1024 * 1024)
+    print(f"  -> {out_mp4.name} ({fmt_time_label(final_dur)}, {size_mb:.2f} MB) + {out_vtt.name} + {poster_png.name}", flush=True)
 
     return {
         "moduleId": mod_id,
@@ -639,33 +828,105 @@ export const KHMER_MODULE_VIDEOS: Record<string, KhmerModuleVideo> = {json.dumps
     print(f"\nUpdated {TS_DATA_PATH} with {len(entries)} chapters!")
 
 
+def resolve_tts(tts_arg: str, voice_id_arg: str | None) -> tuple[str, Any, str]:
+    has_el = bool(os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("XI_API_KEY"))
+    engine = tts_arg
+    if engine == "auto":
+        engine = "elevenlabs" if has_el else "gtts"
+    if engine == "elevenlabs":
+        client, vid = get_elevenlabs_client_and_voice(voice_id_arg)
+        return "elevenlabs", client, vid
+    print("Using free Google Khmer TTS with phonetic Python pronunciation.")
+    return "gtts", None, "gtts-km"
+
+
+def fetch_all_audio(
+    mods: list[dict[str, Any]],
+    tts_engine: str,
+    client: Any,
+    voice_id: str,
+    model_id: str,
+) -> None:
+    jobs: list[tuple[str, Path]] = []
+    for mod in mods:
+        for slide in mod["slides"]:
+            for c_idx, cue_text in enumerate(build_khmer_narration(slide, mod)):
+                jobs.append((cue_text, AUDIO_CACHE / f"{slide['id']}_c{c_idx}.mp3"))
+
+    done = 0
+    max_workers = 4 if tts_engine == "elevenlabs" else 8
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futs = [
+            pool.submit(synthesize_cue, tts_engine, client, voice_id, txt, model_id, out_p)
+            for txt, out_p in jobs
+        ]
+        for fut in concurrent.futures.as_completed(futs):
+            fut.result()
+            done += 1
+            if done % 30 == 0 or done == len(jobs):
+                print(f"Fetched {done}/{len(jobs)} Khmer voiceover clips", flush=True)
+
+
+def _render_worker(payload: tuple[dict[str, Any], int, str, str, str]) -> dict[str, Any]:
+    mod, total_slides, tts_engine, voice_id, model_id = payload
+    return render_module_video(
+        mod=mod,
+        total_slides=total_slides,
+        tts_engine=tts_engine,
+        client=None,
+        voice_id=voice_id,
+        model_id=model_id,
+        render_only=True,
+    )
+
+
 def main() -> None:
     load_env_local()
-    parser = argparse.ArgumentParser(description="Generate 11-chapter Khmer MP4 course videos with ElevenLabs cloned voice.")
-    parser.add_argument("--voice-id", default=None, help="Existing ElevenLabs voice_id (skips cloning chin.mp3).")
-    parser.add_argument("--model", default="eleven_v3", help="ElevenLabs TTS model (default: eleven_v3).")
-    parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module IDs (e.g. ch01 ch02).")
+    parser = argparse.ArgumentParser(description="Generate 11-chapter Khmer MP4 course videos.")
+    parser.add_argument("--tts", choices=["auto", "elevenlabs", "gtts"], default="auto")
+    parser.add_argument("--voice-id", default=None, help="Existing ElevenLabs voice_id.")
+    parser.add_argument("--model", default="eleven_v3", help="ElevenLabs TTS model.")
+    parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module IDs.")
+    parser.add_argument("--fetch-only", action="store_true", help="Only fetch/cache TTS clips.")
+    parser.add_argument("--render-only", action="store_true", help="Only render MP4s from cached TTS clips.")
+    parser.add_argument("--workers", type=int, default=4, help="Parallel chapter render workers.")
     args = parser.parse_args()
 
     manifest = ensure_manifest()
-    client, voice_id = get_elevenlabs_client_and_voice(args.voice_id)
-
     target_set = set(args.modules) if args.modules else None
-    results: dict[str, dict[str, Any]] = {}
+    mods = [m for m in manifest["modules"] if not target_set or m["id"] in target_set]
 
-    for mod in manifest["modules"]:
-        if target_set and mod["id"] not in target_set:
-            continue
-        results[mod["id"]] = render_module_video(
-            mod=mod,
-            total_slides=manifest["totalSlides"],
-            client=client,
-            voice_id=voice_id,
-            model_id=args.model,
-        )
+    if args.render_only:
+        tts_engine = "elevenlabs" if (args.tts == "elevenlabs") else "gtts"
+        voice_id = args.voice_id or ("gtts-km" if tts_engine == "gtts" else VOICE_ID_PATH.read_text().strip())
+        client = None
+    else:
+        tts_engine, client, voice_id = resolve_tts(args.tts, args.voice_id)
+        fetch_all_audio(mods, tts_engine, client, voice_id, args.model)
+        if args.fetch_only:
+            return
+
+    results: dict[str, dict[str, Any]] = {}
+    if args.workers > 1 and len(mods) > 1:
+        payloads = [(m, manifest["totalSlides"], tts_engine, voice_id, args.model) for m in mods]
+        with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as pool:
+            for res in pool.map(_render_worker, payloads):
+                results[res["moduleId"]] = res
+    else:
+        for mod in mods:
+            results[mod["id"]] = render_module_video(
+                mod=mod,
+                total_slides=manifest["totalSlides"],
+                tts_engine=tts_engine,
+                client=client,
+                voice_id=voice_id,
+                model_id=args.model,
+                render_only=True,
+            )
 
     if not target_set:
-        write_khmer_videos_ts(results)
+        ordered = {m["id"]: results[m["id"]] for m in manifest["modules"]}
+        write_khmer_videos_ts(ordered)
 
 
 if __name__ == "__main__":

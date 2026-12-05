@@ -1004,12 +1004,12 @@ export function KhmerVideosWorkspace() {
                     វីដេអូមេរៀនជាភាសាខ្មែរ • Khmer Video & Slide Studio
                   </Badge>
                   <span className="text-xs font-medium text-muted-foreground">
-                    7 Modules • {totalCourseChapters} Slide-by-Slide Chapters • ~
+                    {MODULES.length} Chapters • {totalCourseChapters} Slide-by-Slide Chapters • ~
                     {totalCourseMinutes} min Full-HD
                   </span>
                 </div>
                 <h1 className="font-heading text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
-                  ទស្សនាវីដេអូពន្យល់ជាភាសាខ្មែរ អមជាមួយស្លាយមេរៀន និងកូដអនុវត្តផ្ទាល់ (Modules 00–06)
+                  ទស្សនាវីដេអូពន្យល់ជាភាសាខ្មែរ អមជាមួយស្លាយមេរៀន និងកូដអនុវត្តផ្ទាល់ (Chapters 01–11)
                 </h1>
               </div>
 
@@ -1926,13 +1926,13 @@ export function KhmerVideosWorkspace() {
             </div>
           </section>
 
-          {/* All 7 Khmer Video Lessons Visual Playlist Gallery */}
+          {/* All 11 Khmer Video Lessons Visual Playlist Gallery */}
           <section className="space-y-3 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
                 <Film className="size-4 text-blue-600 dark:text-blue-400" />
                 <h2 className="text-base font-extrabold tracking-tight text-foreground">
-                  បញ្ជីវីដេអូមេរៀនទាំង ៧ (All 7 Khmer Module Videos)
+                  បញ្ជីវីដេអូមេរៀនទាំង ១១ ជំពូក (All {MODULES.length} Khmer Chapter Videos)
                 </h2>
               </div>
               <span className="text-xs text-muted-foreground">

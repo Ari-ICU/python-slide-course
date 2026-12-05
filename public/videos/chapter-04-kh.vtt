@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:07.380
+សូមស្វាគមន៍មកកាន់ស្លាយទី ២៤ ជំពូកទី ០៤៖ លក្ខខណ្ឌ if / elif / else។
+
+00:00:07.560 --> 00:00:17.580
+នៅក្នុងជំពូកនេះ យើងនឹងសិក្សាអំពី 4. Conditional Statements ដោយមានមេរៀនតូចៗចំនួន ៦ ចំណុចសំខាន់។
+
+00:00:17.760 --> 00:00:26.780
+គោលដៅសំខាន់គឺ Make your programs smart by choosing different execution paths based on boolean conditions.។
+
+00:00:26.960 --> 00:00:33.430
+នៅស្លាយទី ២៥ យើងសិក្សាអំពី 4.1 Boolean Expressions។
+
+00:00:33.610 --> 00:00:45.380
+ខ្លឹមសារសំខាន់៖ Every conditional tests a boolean expression — any expression that produces True or False (or truthy/falsy values).។
+
+00:00:45.560 --> 00:00:54.180
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:00:54.360 --> 00:01:00.530
+នៅស្លាយទី ២៦ យើងសិក្សាអំពី 4.2 if Statement។
+
+00:01:00.710 --> 00:01:12.330
+ខ្លឹមសារសំខាន់៖ The if statement executes an indented block of code only when its condition is True. Otherwise, Python skips the block.។
+
+00:01:12.510 --> 00:01:21.130
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:21.310 --> 00:01:27.880
+នៅស្លាយទី ២៧ យើងសិក្សាអំពី 4.3 if-else Statement។
+
+00:01:28.060 --> 00:01:38.680
+ខ្លឹមសារសំខាន់៖ Use if-else when you have two mutually exclusive outcomes: exactly one branch will execute, never both.។
+
+00:01:38.860 --> 00:01:47.330
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:47.510 --> 00:01:54.730
+នៅស្លាយទី ២៨ យើងសិក្សាអំពី 4.4 if-elif-else Statement។
+
+00:01:54.910 --> 00:02:06.180
+ខ្លឹមសារសំខាន់៖ Chain multiple conditions with elif. Python checks top-to-bottom and runs ONLY the first branch that is True.។
+
+00:02:06.360 --> 00:02:15.080
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:15.260 --> 00:02:22.830
+នៅស្លាយទី ២៩ យើងសិក្សាអំពី 4.5 Nested Conditional Statements។
+
+00:02:23.010 --> 00:02:32.580
+ខ្លឹមសារសំខាន់៖ Place one if inside another when a second check only makes sense after the first check passes.។
+
+00:02:32.760 --> 00:02:41.180
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:41.360 --> 00:02:51.730
+នៅស្លាយទី ៣០ នេះគឺជាលំហាត់អនុវត្តជាក់ស្ដែង៖ 4.6 Practical Problem Solving: Cinema Ticket Pricer។
+
+00:02:51.910 --> 00:02:59.280
+សូមសាកល្បងសរសេរកូដដោយខ្លួនឯងតាមការណែនាំ រួចចុច Run ដើម្បីផ្ទៀងផ្ទាត់លទ្ធផល។
+
+00:02:59.460 --> 00:03:07.580
+ចំណុចគួរចងចាំ៖ Remind students to test edge cases like age = 12 and age = 65.។
