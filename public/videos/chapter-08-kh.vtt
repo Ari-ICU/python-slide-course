@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:08.030
+សូមស្វាគមន៍មកកាន់ស្លាយទី ៦០ ជំពូកទី ០៨៖ ការដំណើរការអក្សរ និង Modules។
+
+00:00:08.210 --> 00:00:19.030
+នៅក្នុងជំពូកនេះ យើងនឹងសិក្សាអំពី 8. String Manipulation and Modules ដោយមានមេរៀនតូចៗចំនួន ៧ ចំណុចសំខាន់។
+
+00:00:19.210 --> 00:00:31.930
+គោលដៅសំខាន់គឺ Master string slicing, built-in string methods, and formatting — then organize and extend your code with built-in modules, custom modules, and pip.។
+
+00:00:32.110 --> 00:00:39.980
+នៅស្លាយទី ៦១ យើងសិក្សាអំពី 8.1 String Indexing and Slicing។
+
+00:00:40.160 --> 00:00:50.630
+ខ្លឹមសារសំខាន់៖ Strings work just like lists of characters: index from 0 (or -1 from the end) and slice with [start:stop:step].។
+
+00:00:50.810 --> 00:00:59.330
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:00:59.510 --> 00:01:06.480
+នៅស្លាយទី ៦២ យើងសិក្សាអំពី 8.2 Common String Methods។
+
+00:01:06.660 --> 00:01:16.230
+ខ្លឹមសារសំខាន់៖ Python strings come packed with handy methods for cleaning, searching, splitting, and joining text.។
+
+00:01:16.410 --> 00:01:24.980
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:25.160 --> 00:01:31.880
+នៅស្លាយទី ៦៣ យើងសិក្សាអំពី 8.3 String Formatting។
+
+00:01:32.060 --> 00:01:43.730
+ខ្លឹមសារសំខាន់៖ Format numbers, alignment, and variables cleanly. Modern Python prefers f-strings (f"...") for readability and speed.។
+
+00:01:43.910 --> 00:01:52.480
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:52.660 --> 00:02:00.180
+នៅស្លាយទី ៦៤ យើងសិក្សាអំពី 8.4 Introduction to Modules។
+
+00:02:00.360 --> 00:02:12.030
+ខ្លឹមសារសំខាន់៖ A module is simply a .py file containing reusable code. Python gives you three clean ways to import from a module.។
+
+00:02:12.210 --> 00:02:20.930
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:21.110 --> 00:02:28.430
+នៅស្លាយទី ៦៥ យើងសិក្សាអំពី 8.5 Built-in Python Modules។
+
+00:02:28.610 --> 00:02:38.830
+ខ្លឹមសារសំខាន់៖ Python's Standard Library ships with hundreds of ready-to-use modules — no installation required.។
+
+00:02:39.010 --> 00:02:47.530
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:47.710 --> 00:02:56.730
+នៅស្លាយទី ៦៦ យើងសិក្សាអំពី 8.6 Creating and Importing Custom Modules។
+
+00:02:56.910 --> 00:03:11.480
+ខ្លឹមសារសំខាន់៖ Save reusable functions in a separate .py file (e.g. pricing.py) in the same folder, then import it from main.py.។
+
+00:03:11.660 --> 00:03:20.330
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:20.510 --> 00:03:28.530
+នៅស្លាយទី ៦៧ យើងសិក្សាអំពី 8.7 Installing Packages with pip។
+
+00:03:28.710 --> 00:03:38.430
+ខ្លឹមសារសំខាន់៖ pip installs community packages from PyPI (Python Package Index) right from your terminal.។
+
+00:03:38.610 --> 00:03:47.330
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។

@@ -1,0 +1,91 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:08.330
+សូមស្វាគមន៍មកកាន់ស្លាយទី ៤០ ជំពូកទី ០៦៖ រចនាសម្ព័ន្ធទិន្នន័យ Python។
+
+00:00:08.510 --> 00:00:18.730
+នៅក្នុងជំពូកនេះ យើងនឹងសិក្សាអំពី 6. Python Data Structures ដោយមានមេរៀនតូចៗចំនួន ៩ ចំណុចសំខាន់។
+
+00:00:18.910 --> 00:00:31.330
+គោលដៅសំខាន់គឺ Organize collections of data effectively using Lists, Tuples, Sets, Dictionaries, iteration patterns, and List Comprehensions.។
+
+00:00:31.510 --> 00:00:39.430
+នៅស្លាយទី ៤១ យើងសិក្សាអំពី 6.1 Introduction to Data Structures។
+
+00:00:39.610 --> 00:00:53.730
+ខ្លឹមសារសំខាន់៖ Data structures organize multiple values in one variable. Pick the structure that matches whether you need order, mutability, uniqueness, or named keys.។
+
+00:00:53.910 --> 00:01:02.530
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:02.710 --> 00:01:09.980
+នៅស្លាយទី ៤២ យើងសិក្សាអំពី 6.2 Lists and List Operations។
+
+00:01:10.160 --> 00:01:19.780
+ខ្លឹមសារសំខាន់៖ Lists are mutable sequences. Add, remove, sort, and measure items using built-in list methods.។
+
+00:01:19.960 --> 00:01:28.580
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:28.760 --> 00:01:36.330
+នៅស្លាយទី ៤៣ យើងសិក្សាអំពី 6.3 List Indexing and Slicing។
+
+00:01:36.510 --> 00:01:47.880
+ខ្លឹមសារសំខាន់៖ Access single items with list[index] (0-based or negative from the end) and sub-lists with list[start:stop:step].។
+
+00:01:48.060 --> 00:01:56.630
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:56.810 --> 00:02:04.930
+នៅស្លាយទី ៤៤ យើងសិក្សាអំពី 6.4 Tuples and Tuple Operations។
+
+00:02:05.110 --> 00:02:15.680
+ខ្លឹមសារសំខាន់៖ Tuples are ordered like lists, but immutable — once created, their items cannot be changed, added, or removed.។
+
+00:02:15.860 --> 00:02:24.480
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:24.660 --> 00:02:31.930
+នៅស្លាយទី ៤៥ យើងសិក្សាអំពី 6.5 Sets and Set Operations។
+
+00:02:32.110 --> 00:02:44.380
+ខ្លឹមសារសំខាន់៖ Sets automatically eliminate duplicates and support fast mathematical operations: union (|), intersection (&), and difference (-).។
+
+00:02:44.560 --> 00:02:53.180
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:53.360 --> 00:03:02.780
+នៅស្លាយទី ៤៦ យើងសិក្សាអំពី 6.6 Dictionaries and Dictionary Operations។
+
+00:03:02.960 --> 00:03:13.480
+ខ្លឹមសារសំខាន់៖ Dictionaries store key: value pairs so you can look up, add, update, or remove data by meaningful names.។
+
+00:03:13.660 --> 00:03:22.280
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:22.460 --> 00:03:30.980
+នៅស្លាយទី ៤៧ យើងសិក្សាអំពី 6.7 Iterating Through Data Structures។
+
+00:03:31.160 --> 00:03:41.830
+ខ្លឹមសារសំខាន់៖ Loop directly over lists, tuples, and sets — and use .keys(), .values(), or .items() to loop cleanly over dictionaries.។
+
+00:03:42.010 --> 00:03:50.480
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:50.660 --> 00:03:57.980
+នៅស្លាយទី ៤៨ យើងសិក្សាអំពី 6.8 List Comprehensions។
+
+00:03:58.160 --> 00:04:09.530
+ខ្លឹមសារសំខាន់៖ List comprehensions build a new list in one readable expression: [expression for item in iterable if condition].។
+
+00:04:09.710 --> 00:04:18.280
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:04:18.460 --> 00:04:28.630
+នៅស្លាយទី ៤៩ នេះគឺជាលំហាត់អនុវត្តជាក់ស្ដែង៖ 6.9 Practical Exercises: Café Order Summary។
+
+00:04:28.810 --> 00:04:36.230
+សូមសាកល្បងសរសេរកូដដោយខ្លួនឯងតាមការណែនាំ រួចចុច Run ដើម្បីផ្ទៀងផ្ទាត់លទ្ធផល។
+
+00:04:36.410 --> 00:04:41.080
+ចំណុចគួរចងចាំ៖ Double-check arithmetic!។

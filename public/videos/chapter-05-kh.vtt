@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:07.930
+សូមស្វាគមន៍មកកាន់ស្លាយទី ៣១ ជំពូកទី ០៥៖ រង្វិលជុំ for និង while។
+
+00:00:08.110 --> 00:00:17.730
+នៅក្នុងជំពូកនេះ យើងនឹងសិក្សាអំពី 5. Loops and Iteration ដោយមានមេរៀនតូចៗចំនួន ៨ ចំណុចសំខាន់។
+
+00:00:17.910 --> 00:00:27.280
+គោលដៅសំខាន់គឺ Automate repetitive tasks cleanly using for loops, while loops, range(), break, continue, and nested loops.។
+
+00:00:27.460 --> 00:00:34.130
+នៅស្លាយទី ៣២ យើងសិក្សាអំពី 5.1 Introduction to Loops។
+
+00:00:34.310 --> 00:00:44.430
+ខ្លឹមសារសំខាន់៖ Loops replace copy-pasted instructions with a single reusable block that runs as many times as needed.។
+
+00:00:44.610 --> 00:00:53.080
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:00:53.260 --> 00:00:59.230
+នៅស្លាយទី ៣៣ យើងសិក្សាអំពី 5.2 for Loop។
+
+00:00:59.410 --> 00:01:10.180
+ខ្លឹមសារសំខាន់៖ A for loop steps through each item one by one, assigning it to a loop variable and running the indented body.។
+
+00:01:10.360 --> 00:01:18.880
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:19.060 --> 00:01:24.880
+នៅស្លាយទី ៣៤ យើងសិក្សាអំពី 5.3 while Loop។
+
+00:01:25.060 --> 00:01:36.680
+ខ្លឹមសារសំខាន់៖ A while loop repeats its body as long as a condition is True. Use it when you don't know the exact count up front.។
+
+00:01:36.860 --> 00:01:45.430
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:45.610 --> 00:01:52.330
+នៅស្លាយទី ៣៥ យើងសិក្សាអំពី 5.4 range() Function។
+
+00:01:52.510 --> 00:02:03.480
+ខ្លឹមសារសំខាន់៖ range() produces integer sequences on demand in three flexible forms. Remember: stop is always excluded!។
+
+00:02:03.660 --> 00:02:12.280
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:12.460 --> 00:02:19.980
+នៅស្លាយទី ៣៦ យើងសិក្សាអំពី 5.5 break and continue Statements។
+
+00:02:20.160 --> 00:02:29.380
+ខ្លឹមសារសំខាន់៖ Fine-tune loop execution: break stops the loop early, while continue skips just the current turn.។
+
+00:02:29.560 --> 00:02:38.130
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:38.310 --> 00:02:44.930
+នៅស្លាយទី ៣៧ យើងសិក្សាអំពី 5.6 Nested Loops។
+
+00:02:45.110 --> 00:02:56.180
+ខ្លឹមសារសំខាន់៖ A loop inside another loop runs the entire inner loop once for every single iteration of the outer loop.។
+
+00:02:56.360 --> 00:03:05.030
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:05.210 --> 00:03:12.580
+នៅស្លាយទី ៣៨ យើងសិក្សាអំពី 5.7 Looping Through Sequences។
+
+00:03:12.760 --> 00:03:22.680
+ខ្លឹមសារសំខាន់៖ Iterate cleanly over strings, lists, and tuples — and use enumerate() when you also need the index number.។
+
+00:03:22.860 --> 00:03:31.480
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:31.660 --> 00:03:42.530
+នៅស្លាយទី ៣៩ នេះគឺជាលំហាត់អនុវត្តជាក់ស្ដែង៖ 5.8 Practical Exercises: Multiplication Table & Even Sum។
+
+00:03:42.710 --> 00:03:50.080
+សូមសាកល្បងសរសេរកូដដោយខ្លួនឯងតាមការណែនាំ រួចចុច Run ដើម្បីផ្ទៀងផ្ទាត់លទ្ធផល។
+
+00:03:50.260 --> 00:03:57.180
+ចំណុចគួរចងចាំ៖ Watch for range(1, 10) stopping at 9 instead of 10.។

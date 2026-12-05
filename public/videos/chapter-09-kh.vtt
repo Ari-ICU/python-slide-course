@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:08.780
+សូមស្វាគមន៍មកកាន់ស្លាយទី ៦៨ ជំពូកទី ០៩៖ ការគ្រប់គ្រងឯកសារ និងកំហុស។
+
+00:00:08.960 --> 00:00:20.080
+នៅក្នុងជំពូកនេះ យើងនឹងសិក្សាអំពី 9. File Handling and Exception Handling ដោយមានមេរៀនតូចៗចំនួន ៨ ចំណុចសំខាន់។
+
+00:00:20.260 --> 00:00:32.180
+គោលដៅសំខាន់គឺ Persist data to text and CSV files safely, and handle runtime errors gracefully with try, except, else, finally, and raise.។
+
+00:00:32.360 --> 00:00:40.080
+នៅស្លាយទី ៦៩ យើងសិក្សាអំពី 9.1 Opening and Closing Files។
+
+00:00:40.260 --> 00:00:50.630
+ខ្លឹមសារសំខាន់៖ Always close files after using them to free system resources. The with statement closes the file automatically.។
+
+00:00:50.810 --> 00:00:59.330
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:00:59.510 --> 00:01:05.530
+នៅស្លាយទី ៧០ យើងសិក្សាអំពី 9.2 Reading Files។
+
+00:01:05.710 --> 00:01:15.880
+ខ្លឹមសារសំខាន់៖ Python offers three ways to read a file: .read() (all at once), .readline() (one line), and .readlines() (list of lines).។
+
+00:01:16.060 --> 00:01:24.630
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:24.810 --> 00:01:32.380
+នៅស្លាយទី ៧១ យើងសិក្សាអំពី 9.3 Writing and Appending Files។
+
+00:01:32.560 --> 00:01:44.980
+ខ្លឹមសារសំខាន់៖ Use mode 'w' to create or overwrite a file, and mode 'a' to add new lines to the end without erasing existing content.។
+
+00:01:45.160 --> 00:01:53.630
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:01:53.810 --> 00:02:00.830
+នៅស្លាយទី ៧២ យើងសិក្សាអំពី 9.4 Working with Text Files។
+
+00:02:01.010 --> 00:02:10.080
+ខ្លឹមសារសំខាន់៖ Combine file reading with string methods to count words, search lines, and generate clean summaries.។
+
+00:02:10.260 --> 00:02:18.730
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:18.910 --> 00:02:26.930
+នៅស្លាយទី ៧៣ យើងសិក្សាអំពី 9.5 Introduction to CSV Files។
+
+00:02:27.110 --> 00:02:40.830
+ខ្លឹមសារសំខាន់៖ CSV (Comma-Separated Values) is the universal spreadsheet exchange format. Python's built-in csv module parses rows cleanly into lists.។
+
+00:02:41.010 --> 00:02:49.480
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:02:49.660 --> 00:02:58.030
+នៅស្លាយទី ៧៤ យើងសិក្សាអំពី 9.6 Understanding Errors and Exceptions។
+
+00:02:58.210 --> 00:03:10.330
+ខ្លឹមសារសំខាន់៖ Syntax errors stop code before it runs. Exceptions happen while running — and Python tells you the exact type and line number.។
+
+00:03:10.510 --> 00:03:18.930
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:19.110 --> 00:03:27.330
+នៅស្លាយទី ៧៥ យើងសិក្សាអំពី 9.7 try, except, else, and finally។
+
+00:03:27.510 --> 00:03:41.430
+ខ្លឹមសារសំខាន់៖ Handle risky operations cleanly with all 4 clauses: try runs risky code, except catches errors, else runs if no error occurred, and finally always runs.។
+
+00:03:41.610 --> 00:03:50.080
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
+
+00:03:50.260 --> 00:03:57.630
+នៅស្លាយទី ៧៦ យើងសិក្សាអំពី 9.8 Raising Exceptions។
+
+00:03:57.810 --> 00:04:07.680
+ខ្លឹមសារសំខាន់៖ Use raise to trigger your own meaningful exception when invalid data violates your program's rules.។
+
+00:04:07.860 --> 00:04:16.280
+សូមពិនិត្យកូដគំរូនៅផ្នែកខាងស្ដាំ ហើយកែប្រែសាកល្បងដំណើរការផ្ទាល់ ដើម្បីយល់កាន់តែច្បាស់។
