@@ -460,8 +460,9 @@ print("lambda:", square_lambda(6))`,
       label: "Way 2: Reverse & Palindrome Check",
       explanation: "Combine slicing [::-1] with == to test if a word reads the same backward.",
       code: `for word in ["level", "python", "madam"]:
-    is_pal = word == word[::-1]
-    print(f"{word:7s} reversed={word[::-1]:7s} -> palindrome? {is_pal}")`,
+    rev = word[::-1]
+    is_pal = word == rev
+    print(word, "->", rev, "| palindrome?", is_pal)`,
     },
   ],
   "ch08-2-string-methods": [
@@ -477,12 +478,12 @@ print("Words:", words, "| Joined:", "-".join(words))`,
   ],
   "ch08-3-string-formatting": [
     {
-      label: "Way 2: f-string vs .format()",
-      explanation: "Compare modern f-strings against older .format() syntax — both produce identical output.",
+      label: "Way 2: f-string vs + Concatenation",
+      explanation: "Compare modern f-strings (no str() needed) against older string gluing with + and str().",
       code: `item = "Latte"
 price = 2.75
 print(f"f-string : {item} costs \${price:.2f}")
-print(".format(): {} costs \${:.2f}".format(item, price))`,
+print("+ concat : " + item + " costs $" + str(price))`,
     },
   ],
   "ch08-5-builtin-modules": [
@@ -528,13 +529,13 @@ with open("welcome.txt", "r") as f:
   ],
   "ch09-2-reading-files": [
     {
-      label: "Way 2: read() vs readlines()",
-      explanation: "Use .read() for one big string, or .splitlines() / loop for line-by-line processing.",
+      label: "Way 2: read() vs split('\\n')",
+      explanation: "Use .read() for one big string, or split lines to number and process each line.",
       code: `with open("notes.txt", "w") as f:
-    f.write("Line A\\nLine B\\nLine C\\n")
+    f.write("Line A\\nLine B\\nLine C")
 
 with open("notes.txt", "r") as f:
-    lines = f.read().splitlines()
+    lines = f.read().split("\\n")
 
 print("Total lines:", len(lines))
 for i, line in enumerate(lines, 1):
@@ -559,14 +560,14 @@ with open("log.txt", "r") as f:
   "ch09-4-working-text-files": [
     {
       label: "Way 2: Word Counter on Text File",
-      explanation: "Practical pattern: read a text file, split into words, and count lines & words.",
+      explanation: "Practical pattern: read a text file, split into lines and words, and count both.",
       code: `with open("story.txt", "w") as f:
-    f.write("Python makes file work easy\\nPractice every day\\n")
+    f.write("Python makes file work easy\\nPractice every day")
 
 with open("story.txt", "r") as f:
     text = f.read()
 
-print("Lines:", len(text.splitlines()))
+print("Lines:", len(text.split("\\n")))
 print("Words:", len(text.split()))`,
     },
   ],
@@ -575,7 +576,7 @@ print("Words:", len(text.split()))`,
       label: "Way 2: Computing Average from CSV",
       explanation: "Skip the header row, convert the score column with int(), and calculate the class average.",
       code: `csv_text = "name,score\\nDara,92\\nMina,86\\nSokha,78"
-rows = csv_text.splitlines()[1:]
+rows = csv_text.split("\\n")[1:]
 scores = [int(r.split(",")[1]) for r in rows]
 print("Scores :", scores)
 print("Average:", sum(scores) / len(scores))`,
@@ -756,48 +757,43 @@ print("Teams of 2  :", math.ceil(len(students) / 2))`,
   ],
   "ch11-4-external-requests-numpy": [
     {
-      label: "Way 2: Python Loop vs NumPy Vector Math",
-      explanation: "Compare adding +5 to every score with a list comprehension vs one vectorized NumPy operation.",
-      code: `import numpy as np
+      label: "Way 2: Filter & Normalize Scores",
+      explanation: "Preview how NumPy-style array operations scale and summarize numeric datasets.",
+      code: `scores = [70, 80, 90, 100]
+boosted = [s + 5 for s in scores]
+scaled = [round(s / 100, 2) for s in scores]
 
-scores_list = [70, 80, 90]
-boosted_list = [s + 5 for s in scores_list]
-
-scores_np = np.array([70, 80, 90])
-boosted_np = scores_np + 5
-
-print("Python list:", boosted_list)
-print("NumPy array:", boosted_np)`,
+print("Original  :", scores)
+print("Boosted +5:", boosted)
+print("Normalized:", scaled)`,
     },
   ],
   "ch11-5-pandas": [
     {
-      label: "Way 2: Filtering & Sorting Rows",
-      explanation: "Use boolean filtering on a DataFrame to isolate top performers in one readable line.",
-      code: `import pandas as pd
-
-df = pd.DataFrame({
-    "name": ["Dara", "Mina", "Leo", "Sokha"],
-    "score": [92, 85, 71, 96],
-})
-top = df[df["score"] >= 90]
-print("Honor students:")
-print(top)`,
+      label: "Way 2: Group & Count by Grade",
+      explanation: "Simulate pandas .groupby('grade').count() on a table of student records.",
+      code: `records = [
+    {"name": "Dara", "grade": "A", "score": 92},
+    {"name": "Mina", "grade": "B", "score": 85},
+    {"name": "Sokha", "grade": "A", "score": 96},
+]
+counts = {}
+for row in records:
+    g = row["grade"]
+    counts[g] = counts.get(g, 0) + 1
+print("Students per grade:", counts)`,
     },
   ],
   "ch11-6-matplotlib": [
     {
-      label: "Way 2: Bar Chart Comparison",
-      explanation: "Switch from plt.plot() (trends over time) to plt.bar() when comparing categories.",
-      code: `import matplotlib.pyplot as plt
-
-subjects = ["Python", "Math", "Web"]
-scores = [95, 88, 91]
-
-plt.bar(subjects, scores)
-plt.title("Average Scores by Subject")
-plt.ylabel("Score")
-plt.show()`,
+      label: "Way 2: Scaled Subject Comparison Chart",
+      explanation: "Compare categories visually by scaling scores into proportional bars.",
+      code: `subjects = [("Python", 95), ("Math", 88), ("Web", 91)]
+print("Average Scores by Subject")
+print("-" * 34)
+for name, score in subjects:
+    bars = "=" * (score // 5)
+    print(f"{name:7s} | {bars} {score}%")`,
     },
   ],
 };
