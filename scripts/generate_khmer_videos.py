@@ -466,7 +466,8 @@ def cue_cache_path(tts_engine: str, voice_id: str, model_id: str, text: str, out
     text_hash = hashlib.sha1(
         f"{PHONETIC_VERSION}|{tts_engine}|{voice_id}|{model_id}|{spoken_key}".encode("utf-8")
     ).hexdigest()[:12]
-    return out_mp3.with_name(f"{out_mp3.stem}_{text_hash}.mp3")
+    ext = ".wav" if tts_engine == "voxcpm" else ".mp3"
+    return out_mp3.with_name(f"{out_mp3.stem}_{text_hash}{ext}")
 
 
 def synthesize_cue(
@@ -1332,15 +1333,27 @@ def render_animated_frame(
 # Audio Mastering & 20fps Chapter Video Rendering
 # ---------------------------------------------------------------------------
 
-def master_cue_to_wav(src_mp3: Path, dst_wav: Path, pad_sec: float) -> float:
-    af = (
-        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB:"
-        "stop_periods=-1:stop_silence=0.07:stop_threshold=-45dB,"
-        "asetrate=24000*1.03,aresample=24000,atempo=1.03,"
-        "equalizer=f=220:width_type=o:w=1.2:g=1.4,"
-        "equalizer=f=3400:width_type=o:w=1.3:g=1.6,"
-        f"apad=pad_dur={pad_sec:.2f}"
-    )
+def master_cue_to_wav(
+    src_mp3: Path, dst_wav: Path, pad_sec: float, preserve_pitch: bool = False
+) -> float:
+    if preserve_pitch:
+        af = (
+            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-42dB:"
+            "stop_periods=-1:stop_silence=0.08:stop_threshold=-42dB,"
+            "aresample=24000,"
+            "highpass=f=70,"
+            "equalizer=f=3200:width_type=o:w=1.3:g=1.2,"
+            f"apad=pad_dur={pad_sec:.2f}"
+        )
+    else:
+        af = (
+            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB:"
+            "stop_periods=-1:stop_silence=0.07:stop_threshold=-45dB,"
+            "asetrate=24000*1.03,aresample=24000,atempo=1.03,"
+            "equalizer=f=220:width_type=o:w=1.2:g=1.4,"
+            "equalizer=f=3400:width_type=o:w=1.3:g=1.6,"
+            f"apad=pad_dur={pad_sec:.2f}"
+        )
     subprocess.run(
         [
             "ffmpeg",
@@ -1420,7 +1433,12 @@ def render_module_video(
 
                 pad_sec = 0.42 if c_idx == len(cues) - 1 else 0.22
                 cue_wav = tmp_dir / f"s{s_idx:02d}_c{c_idx}.wav"
-                dur = master_cue_to_wav(audio_path, cue_wav, pad_sec)
+                dur = master_cue_to_wav(
+                    audio_path,
+                    cue_wav,
+                    pad_sec,
+                    preserve_pitch=(tts_engine in ("voxcpm", "elevenlabs")),
+                )
                 wav_paths.append(cue_wav)
                 vtt_cues.append((cursor_sec + 0.05, cursor_sec + max(0.3, dur - pad_sec + 0.08), cue_text))
                 cue_entries.append(
@@ -1755,7 +1773,7 @@ def _render_worker(payload: tuple[dict[str, Any], int, str, str, str]) -> dict[s
 def main() -> None:
     load_env_local()
     parser = argparse.ArgumentParser(description="Generate 11-chapter animated Khmer MP4 course videos.")
-    parser.add_argument("--tts", choices=["auto", "elevenlabs", "gtts"], default="auto")
+    parser.add_argument("--tts", choices=["auto", "elevenlabs", "gtts", "voxcpm"], default="auto")
     parser.add_argument("--voice-id", default=None, help="Existing ElevenLabs voice_id.")
     parser.add_argument("--model", default="eleven_v3", help="ElevenLabs TTS model.")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module IDs.")
@@ -1775,19 +1793,33 @@ def main() -> None:
     target_set = set(args.modules) if args.modules else None
     mods = [m for m in manifest["modules"] if not target_set or m["id"] in target_set]
 
+    model_id = args.model
     if args.render_only:
-        tts_engine = "elevenlabs" if (args.tts == "elevenlabs") else "gtts"
-        voice_id = args.voice_id or ("gtts-km" if tts_engine == "gtts" else VOICE_ID_PATH.read_text().strip())
+        if args.tts == "voxcpm":
+            tts_engine = "voxcpm"
+            voice_id = args.voice_id or "voxcpm2-chin"
+            model_id = "openbmb/VoxCPM2"
+        elif args.tts == "elevenlabs":
+            tts_engine = "elevenlabs"
+            voice_id = args.voice_id or VOICE_ID_PATH.read_text().strip()
+        else:
+            tts_engine = "gtts"
+            voice_id = args.voice_id or "gtts-km"
         client = None
     else:
+        if args.tts == "voxcpm":
+            raise SystemExit(
+                "Use /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 "
+                "scripts/synth_voxcpm_audio.py first, then --tts voxcpm --render-only."
+            )
         tts_engine, client, voice_id = resolve_tts(args.tts, args.voice_id)
-        fetch_all_audio(mods, tts_engine, client, voice_id, args.model)
+        fetch_all_audio(mods, tts_engine, client, voice_id, model_id)
         if args.fetch_only:
             return
 
     results: dict[str, dict[str, Any]] = {}
     if args.workers > 1 and len(mods) > 1:
-        payloads = [(m, manifest["totalSlides"], tts_engine, voice_id, args.model) for m in mods]
+        payloads = [(m, manifest["totalSlides"], tts_engine, voice_id, model_id) for m in mods]
         with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as pool:
             for res in pool.map(_render_worker, payloads):
                 results[res["moduleId"]] = res
@@ -1799,7 +1831,7 @@ def main() -> None:
                 tts_engine=tts_engine,
                 client=client,
                 voice_id=voice_id,
-                model_id=args.model,
+                model_id=model_id,
                 render_only=True,
             )
 
