@@ -29,7 +29,7 @@ const WELCOME_SLIDE = {
   notes: {
     duration: "2 min",
     goal: "Welcome students and walk through the 11-chapter course roadmap.",
-    say: "Welcome to Python Programming. This course covers 11 structured chapters with 92 interactive slides and live code.",
+    say: "Welcome to Python Programming. This course covers 11 structured chapters with 91 interactive slides and live code.",
     watchOut: "Press O anytime to search or jump to any section.",
   },
 };

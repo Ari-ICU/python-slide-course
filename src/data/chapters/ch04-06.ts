@@ -43,12 +43,11 @@ export const CHAPTER_04_TO_06_SLIDES: SlideData[] = [
         },
       ],
       lessons: [
-        { part: "4.1", title: "Boolean Expressions" },
-        { part: "4.2", title: "if Statement" },
-        { part: "4.3", title: "if-else Statement" },
-        { part: "4.4", title: "if-elif-else Statement" },
-        { part: "4.5", title: "Nested Conditional Statements" },
-        { part: "4.6", title: "Practical Problem Solving" },
+        { part: "4.1", title: "if Statement" },
+        { part: "4.2", title: "if-else Statement" },
+        { part: "4.3", title: "if-elif-else Statement" },
+        { part: "4.4", title: "Nested Conditional Statements" },
+        { part: "4.5", title: "Practical Problem Solving" },
       ],
     },
     notes: {
@@ -60,53 +59,11 @@ export const CHAPTER_04_TO_06_SLIDES: SlideData[] = [
     },
   },
   {
-    id: "ch04-1-boolean-expressions",
+    id: "ch04-1-if-statement",
     moduleId: "ch04",
     layout: "split-code",
     badge: "Chapter 04 · 4.1",
-    title: "4.1 Boolean Expressions",
-    lead: "Every conditional tests a boolean expression — any expression that produces `True` or `False` (or truthy/falsy values).",
-    points: [
-      {
-        tag: "Comparisons",
-        title: "Compare Values",
-        desc: "`balance >= 10`, `role == \"admin\"`, and `count != 0` all evaluate to `bool`.",
-      },
-      {
-        tag: "Membership",
-        title: "`in` and `not in`",
-        desc: 'Check if an item or substring exists: `"@" in email`.',
-      },
-      {
-        tag: "Truthy / Falsy",
-        title: "Empty vs Non-Empty",
-        desc: "Empty string `\"\"`, `0`, `[]`, and `None` behave as `False` in `if` checks.",
-      },
-    ],
-    codeBlock: {
-      title: "4.1 · boolean_expressions.py",
-      code: `email = "dara@example.com"
-balance = 25.0
-username = "dara"
-
-print("Valid email:", "@" in email)
-print("Can buy $15 item:", balance >= 15)
-print("Has username:", bool(username))`,
-    },
-    notes: {
-      duration: "3 min",
-      goal: "Connect boolean expressions to real validation checks.",
-      say: "Every `if` statement simply asks Python: is this expression True or False?",
-      ask: "What does `bool(\"\")` return?",
-      watchOut: "Don't write `if is_valid == True:` — just write `if is_valid:`.",
-    },
-  },
-  {
-    id: "ch04-2-if-statement",
-    moduleId: "ch04",
-    layout: "split-code",
-    badge: "Chapter 04 · 4.2",
-    title: "4.2 if Statement",
+    title: "4.1 if Statement",
     lead: "The `if` statement executes an indented block of code only when its condition is `True`. Otherwise, Python skips the block.",
     syntaxAnatomy: {
       title: "Anatomy of an if Statement",
@@ -130,7 +87,7 @@ print("Has username:", bool(username))`,
       },
     ],
     codeBlock: {
-      title: "4.2 · if_statement.py",
+      title: "4.1 · if_statement.py",
       code: `temperature = 34
 
 if temperature > 30:
@@ -148,11 +105,11 @@ print("Weather check complete.")`,
     },
   },
   {
-    id: "ch04-3-if-else",
+    id: "ch04-2-if-else",
     moduleId: "ch04",
     layout: "compare",
-    badge: "Chapter 04 · 4.3",
-    title: "4.3 if-else Statement",
+    badge: "Chapter 04 · 4.2",
+    title: "4.2 if-else Statement",
     lead: "Use `if-else` when you have two mutually exclusive outcomes: exactly one branch will execute, never both.",
     columns: [
       {
@@ -177,7 +134,7 @@ print("Result:", status)`,
       },
     ],
     codeBlock: {
-      title: "4.3 · if_else.py",
+      title: "4.2 · if_else.py",
       code: `number = 17
 
 if number % 2 == 0:
@@ -194,11 +151,11 @@ else:
     },
   },
   {
-    id: "ch04-4-if-elif-else",
+    id: "ch04-3-if-elif-else",
     moduleId: "ch04",
     layout: "step-tracer",
-    badge: "Chapter 04 · 4.4",
-    title: "4.4 if-elif-else Statement",
+    badge: "Chapter 04 · 4.3",
+    title: "4.3 if-elif-else Statement",
     lead: "Chain multiple conditions with `elif`. Python checks top-to-bottom and runs ONLY the first branch that is `True`.",
     rules: [
       {
@@ -215,7 +172,7 @@ else:
       },
     ],
     tracer: {
-      title: "4.4 · grade_checker.py",
+      title: "4.3 · grade_checker.py",
       code: `score = 84
 
 if score >= 90:
@@ -238,11 +195,11 @@ print("Grade:", grade)`,
     },
   },
   {
-    id: "ch04-5-nested-conditionals",
+    id: "ch04-4-nested-conditionals",
     moduleId: "ch04",
     layout: "split-code",
-    badge: "Chapter 04 · 4.5",
-    title: "4.5 Nested Conditional Statements",
+    badge: "Chapter 04 · 4.4",
+    title: "4.4 Nested Conditional Statements",
     lead: "Place one `if` inside another when a second check only makes sense after the first check passes.",
     points: [
       {
@@ -262,7 +219,7 @@ print("Grade:", grade)`,
       },
     ],
     codeBlock: {
-      title: "4.5 · nested_if.py",
+      title: "4.4 · nested_if.py",
       code: `is_logged_in = True
 role = "admin"
 
@@ -283,11 +240,11 @@ else:
     },
   },
   {
-    id: "ch04-6-practical-problem",
+    id: "ch04-5-practical-problem",
     moduleId: "ch04",
     layout: "exercise",
-    badge: "Chapter 04 · 4.6 · Exercise",
-    title: "4.6 Practical Problem Solving: Cinema Ticket Pricer",
+    badge: "Chapter 04 · 4.5 · Exercise",
+    title: "4.5 Practical Problem Solving: Cinema Ticket Pricer",
     lead: "Build a real-world pricing rule using `if-elif-else` and nested or compound conditions.",
     task: "Write pricing logic for `age = 15`, `is_student = True`: Child (`age < 12`) = `$5`, Teen/Student (`age <= 18` or `is_student`) = `$8`, Senior (`age >= 65`) = `$6`, otherwise Adult = `$12`. Print `Ticket price: $8`.",
     expectedOutput: "Ticket price: $8",
