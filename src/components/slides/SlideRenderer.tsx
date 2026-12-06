@@ -27,6 +27,7 @@ import { RealCaseSlide } from "@/components/slides/RealCaseSlide";
 import { RichText } from "@/components/slides/RichText";
 import { StepTracer } from "@/components/slides/StepTracer";
 import { SyntaxAnatomy } from "@/components/slides/SyntaxAnatomy";
+import { MULTI_WAY_EXAMPLES } from "@/data/multi-way-examples";
 import { MODULES, type AccentTone, type SlideData } from "@/data/slides";
 import { savePendingVideoTarget } from "@/lib/course-storage";
 import { highlightPythonLine } from "@/lib/py-highlight";
@@ -396,6 +397,7 @@ export function SlideRenderer({
                 title={slide.codeBlock.title}
                 initialCode={slide.codeBlock.code}
                 presetInputs={slide.codeBlock.presetInputs}
+                alternativeExamples={MULTI_WAY_EXAMPLES[slide.id]}
                 compact
               />
             )}
@@ -433,6 +435,7 @@ export function SlideRenderer({
                 title={slide.codeBlock.title}
                 initialCode={slide.codeBlock.code}
                 presetInputs={slide.codeBlock.presetInputs}
+                alternativeExamples={MULTI_WAY_EXAMPLES[slide.id]}
               />
             </div>
           )}
@@ -527,6 +530,8 @@ export function SlideRenderer({
             <CodePlayground
               title={slide.codeBlock.title}
               initialCode={slide.codeBlock.code}
+              presetInputs={slide.codeBlock.presetInputs}
+              alternativeExamples={MULTI_WAY_EXAMPLES[slide.id]}
               compact
             />
           )}
@@ -581,6 +586,8 @@ export function SlideRenderer({
             <CodePlayground
               title={slide.codeBlock.title}
               initialCode={slide.codeBlock.code}
+              presetInputs={slide.codeBlock.presetInputs}
+              alternativeExamples={MULTI_WAY_EXAMPLES[slide.id]}
               compact
             />
           )}
@@ -595,6 +602,8 @@ export function SlideRenderer({
             <CodePlayground
               title={slide.codeBlock.title}
               initialCode={slide.codeBlock.code}
+              presetInputs={slide.codeBlock.presetInputs}
+              alternativeExamples={MULTI_WAY_EXAMPLES[slide.id]}
               compact
             />
           )}

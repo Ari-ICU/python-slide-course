@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Keyboard,
+  Lightbulb,
   Play,
   RotateCcw,
   Terminal,
@@ -14,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import type { CodeExampleTab } from "@/data/multi-way-examples";
 import { highlightPythonLine } from "@/lib/py-highlight";
 import { runPython, type PyRunResult } from "@/lib/py-runner";
 import { cn } from "@/lib/utils";
@@ -22,6 +24,7 @@ interface CodePlaygroundProps {
   title: string;
   initialCode: string;
   presetInputs?: string[];
+  alternativeExamples?: CodeExampleTab[];
   autoRun?: boolean;
   compact?: boolean;
   size?: "compact" | "default" | "workspace";
@@ -33,12 +36,27 @@ export function CodePlayground({
   title,
   initialCode,
   presetInputs,
+  alternativeExamples,
   autoRun = false,
   compact = false,
   size,
   onCodeChange,
   className,
 }: CodePlaygroundProps) {
+  const allWays: CodeExampleTab[] =
+    alternativeExamples && alternativeExamples.length > 0
+      ? [
+          {
+            label: "Way 1: Primary",
+            explanation: "Standard lesson example — run it, edit values, then compare with the other ways.",
+            code: initialCode,
+            presetInputs,
+          },
+          ...alternativeExamples,
+        ]
+      : [];
+
+  const [activeWayIdx, setActiveWayIdx] = useState(0);
   const [code, setCode] = useState(initialCode);
   const [inputsRaw, setInputsRaw] = useState((presetInputs || []).join(", "));
   const [result, setResult] = useState<PyRunResult | null>(() =>
@@ -49,8 +67,19 @@ export function CodePlayground({
   const preRef = useRef<HTMLPreElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
 
+  const activeWay = allWays[activeWayIdx];
   const lines = code.split("\n");
   const hasInputCall = /\binput\s*\(/.test(code);
+
+  const handleSelectWay = (idx: number) => {
+    const target = allWays[idx];
+    if (!target) return;
+    setActiveWayIdx(idx);
+    setCode(target.code);
+    setInputsRaw((target.presetInputs || []).join(", "));
+    setResult(autoRun ? runPython(target.code, { inputs: target.presetInputs }) : null);
+    onCodeChange?.(target.code);
+  };
 
   const handleRun = () => {
     const parsedInputs = inputsRaw.trim()
@@ -61,10 +90,12 @@ export function CodePlayground({
   };
 
   const handleReset = () => {
-    setCode(initialCode);
-    setInputsRaw((presetInputs || []).join(", "));
-    setResult(autoRun ? runPython(initialCode, { inputs: presetInputs }) : null);
-    onCodeChange?.(initialCode);
+    const baseCode = activeWay ? activeWay.code : initialCode;
+    const baseInputs = activeWay ? activeWay.presetInputs : presetInputs;
+    setCode(baseCode);
+    setInputsRaw((baseInputs || []).join(", "));
+    setResult(autoRun ? runPython(baseCode, { inputs: baseInputs }) : null);
+    onCodeChange?.(baseCode);
   };
 
   const handleCopy = async () => {
@@ -177,6 +208,38 @@ export function CodePlayground({
           </Button>
         </div>
       </div>
+
+      {/* Multi-Way Example Switcher Tabs */}
+      {allWays.length > 1 && (
+        <div className="border-b bg-muted/30">
+          <div className="flex flex-wrap items-center gap-1.5 px-3.5 py-1.5">
+            {allWays.map((way, idx) => {
+              const isSelected = idx === activeWayIdx;
+              return (
+                <button
+                  key={way.label}
+                  type="button"
+                  onClick={() => handleSelectWay(idx)}
+                  className={cn(
+                    "rounded-md border px-2.5 py-1 text-[11.5px] font-semibold transition-all cursor-pointer",
+                    isSelected
+                      ? "border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-blue-500 dark:bg-blue-500"
+                      : "border-border/75 bg-background/80 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  )}
+                >
+                  {way.label}
+                </button>
+              );
+            })}
+          </div>
+          {activeWay?.explanation && (
+            <div className="flex items-start gap-1.5 border-t border-border/50 bg-blue-500/[0.05] px-3.5 py-1.5 text-[12px] text-foreground/80">
+              <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+              <span>{activeWay.explanation}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Optional Sample Inputs Bar for input() examples */}
       {hasInputCall && (

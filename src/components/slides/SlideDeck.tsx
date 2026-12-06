@@ -326,27 +326,6 @@ export function SlideDeck() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setOverviewOpen(true)}
-                      className="hidden md:inline-flex h-8 gap-1.5 px-2.5 text-muted-foreground hover:text-foreground"
-                    />
-                  }
-                >
-                  <LayoutGrid className="size-3.5" />
-                  <span className="text-xs font-medium">Contents</span>
-                  <kbd className="rounded border border-border/70 bg-muted/60 px-1 py-0.2 font-mono text-[10px]">
-                    O
-                  </kbd>
-                </TooltipTrigger>
-                <TooltipContent>Open Course Contents & Search (O)</TooltipContent>
-              </Tooltip>
             </div>
 
             {/* Right: Quiet Action Controls */}
