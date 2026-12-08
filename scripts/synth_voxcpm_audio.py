@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import re
 import sys
@@ -264,6 +265,72 @@ def find_local_snapshot() -> str:
     return MODEL_ID
 
 
+DEFAULT_MLX_MODEL = "mlx-community/VoxCPM2-4bit"
+
+
+def load_mlx_model(model_id_or_path: str) -> tuple[Any, int, set[str]]:
+    import mlx.core as mx
+    from mlx_audio.tts.utils import load
+
+    print(f"Loading MLX VoxCPM2 from: {model_id_or_path}", flush=True)
+    model = load(model_id_or_path)
+    if hasattr(model, "compile_model"):
+        try:
+            model.compile_model()
+            print("Compiled MLX VoxCPM2 hot paths with mx.compile.", flush=True)
+        except Exception as exc:
+            print(f"Note: compile_model skipped ({exc}).", flush=True)
+
+    sr = int(getattr(model, "sample_rate", 48000))
+    sig = inspect.signature(model.generate)
+    accepted = set(sig.parameters.keys())
+    print(f"MLX model.generate signature: {sig}", flush=True)
+    print(f"Loaded MLX VoxCPM2 (sample_rate={sr}, device={mx.default_device()})", flush=True)
+    return model, sr, accepted
+
+
+def synthesize_mlx(
+    model: Any,
+    accepted_params: set[str],
+    ref_wav: Path,
+    ref_text: str | None,
+    text: str,
+    cfg_value: float,
+    steps: int,
+) -> np.ndarray:
+    clean_text = re.sub(r"\s+", " ", text.replace("\n", " ")).strip()
+    kwargs: dict[str, Any] = {"text": clean_text}
+    if "ref_audio" in accepted_params:
+        kwargs["ref_audio"] = str(ref_wav)
+    if ref_text and "ref_text" in accepted_params:
+        kwargs["ref_text"] = ref_text
+    if "cfg_value" in accepted_params:
+        kwargs["cfg_value"] = cfg_value
+    if "inference_timesteps" in accepted_params:
+        kwargs["inference_timesteps"] = steps
+
+    chunks: list[np.ndarray] = []
+    for res in model.generate(**kwargs):
+        arr = np.asarray(res.audio, dtype=np.float32).reshape(-1)
+        if arr.size > 0:
+            chunks.append(arr)
+    if not chunks:
+        raise RuntimeError(f"MLX VoxCPM2 returned empty audio for: {clean_text[:60]}")
+    return chunks[0] if len(chunks) == 1 else np.concatenate(chunks)
+
+
+def clear_mlx_cache() -> None:
+    try:
+        import mlx.core as mx
+
+        if hasattr(mx, "clear_cache"):
+            mx.clear_cache()
+        elif hasattr(mx, "metal") and hasattr(mx.metal, "clear_cache"):
+            mx.metal.clear_cache()
+    except Exception:
+        pass
+
+
 def load_voxcpm_model(device: str | None) -> Any:
     from voxcpm import VoxCPM
 
@@ -347,10 +414,13 @@ def synthesize_text(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Synthesize 273 Khmer cues using VoxCPM2 + chin.mp3 clone.")
+    parser.add_argument("--backend", choices=["mlx", "torch"], default="mlx", help="Inference backend (default: mlx).")
+    parser.add_argument("--mlx-model", default=DEFAULT_MLX_MODEL, help="MLX Hugging Face repo or local path.")
     parser.add_argument("--ref", default=str(DEFAULT_REF_WAV), help="Reference PCM WAV file.")
-    parser.add_argument("--steps", type=int, default=10, help="inference_timesteps (default 10).")
+    parser.add_argument("--ref-text", default=None, help="Optional transcript of reference WAV.")
+    parser.add_argument("--steps", type=int, default=7, help="inference_timesteps (default 7).")
     parser.add_argument("--cfg", type=float, default=2.0, help="cfg_value (default 2.0).")
-    parser.add_argument("--device", default="auto", help="PyTorch device: auto, mps, cpu.")
+    parser.add_argument("--device", default="auto", help="PyTorch device when --backend torch: auto, mps, cpu.")
     parser.add_argument("--phonetic", action="store_true", help="Map English technical words to Khmer phonetics.")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of chapter IDs (e.g. ch01 ch02).")
     parser.add_argument("--test-slides", nargs="*", default=None, help="Only synthesize cue 0 of these slides for QA.")
@@ -400,14 +470,27 @@ def main() -> None:
         print("All VoxCPM2 cues already cached.", flush=True)
         return
 
-    model = load_voxcpm_model(None if args.device == "auto" else args.device)
-    sample_rate = int(getattr(model.tts_model, "sample_rate", 48000))
-    prompt_cache = build_ref_prompt_cache(model, ref_wav)
+    if args.backend == "mlx":
+        mlx_model, sample_rate, accepted_params = load_mlx_model(args.mlx_model)
+        torch_model = None
+        prompt_cache = None
+    else:
+        mlx_model, accepted_params = None, set()
+        torch_model = load_voxcpm_model(None if args.device == "auto" else args.device)
+        sample_rate = int(getattr(torch_model.tts_model, "sample_rate", 48000))
+        prompt_cache = build_ref_prompt_cache(torch_model, ref_wav)
 
     t0 = time.time()
     for idx, (sid, c_idx, spoken, out_wav) in enumerate(pending, start=1):
         clip_t0 = time.time()
-        wav = synthesize_text(model, ref_wav, prompt_cache, spoken, args.cfg, args.steps)
+        if args.backend == "mlx":
+            wav = synthesize_mlx(
+                mlx_model, accepted_params, ref_wav, args.ref_text, spoken, args.cfg, args.steps
+            )
+            if idx % 5 == 0:
+                clear_mlx_cache()
+        else:
+            wav = synthesize_text(torch_model, ref_wav, prompt_cache, spoken, args.cfg, args.steps)
         sf.write(str(out_wav), wav, sample_rate)
         dt = time.time() - clip_t0
         audio_dur = len(wav) / float(sample_rate)
