@@ -60,11 +60,11 @@ export function StepTracer({ title, code }: StepTracerProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-foreground">{title}</span>
-            <Badge variant="secondary" className="font-mono text-[11px]">
-              Step {trace.length ? stepIdx + 1 : 0} / {trace.length}
+            <Badge variant="secondary" lang="km" className="text-[11px]">
+              ជំហាន {trace.length ? stepIdx + 1 : 0} / {trace.length}
             </Badge>
           </div>
-          <div className="flex items-center gap-1">
+          <div lang="km" className="flex items-center gap-1">
             <Button
               type="button"
               variant="outline"
@@ -76,7 +76,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
               disabled={stepIdx <= 0}
             >
               <ChevronLeft />
-              Prev
+              ថយក្រោយ
             </Button>
             <Button
               type="button"
@@ -88,7 +88,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
               disabled={stepIdx >= trace.length - 1}
               className="bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
             >
-              Next Step
+              ជំហានបន្ទាប់
               <ChevronRight />
             </Button>
             <Button
@@ -173,19 +173,19 @@ export function StepTracer({ title, code }: StepTracerProps) {
       {/* Right: Live Memory Boxes & Output */}
       <div className="flex flex-col gap-3 min-w-0 @min-[48rem]/lesson:col-span-5">
         <Card className="flex-1 gap-3 border p-4 ring-0">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div lang="km" className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Box className="size-3.5 text-blue-500" />
-              Memory Boxes (Variables)
+              តម្លៃអថេរ (Variables)
             </span>
             <span className="text-[11px] text-muted-foreground">
-              {varEntries.length} active
+              {varEntries.length} អថេរ
             </span>
           </div>
 
           {varEntries.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed py-6 text-xs text-muted-foreground">
-              No variables stored yet.
+            <div lang="km" className="flex flex-1 items-center justify-center rounded-lg border border-dashed py-6 text-xs text-muted-foreground">
+              មិនទាន់មានអថេរនៅឡើយទេ
             </div>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5">
@@ -227,18 +227,18 @@ export function StepTracer({ title, code }: StepTracerProps) {
           )}
         </Card>
 
-        <Card className="gap-0 overflow-hidden bg-slate-950 py-0 text-slate-100">
-          <div className="flex items-center gap-1.5 border-b border-slate-800 px-3.5 py-2 text-[11px] font-medium text-slate-400">
-            <Terminal className="size-3.5 text-emerald-400" />
-            Screen Output So Far
+        <Card className="gap-0 overflow-hidden border bg-card py-0 ring-0">
+          <div lang="km" className="flex items-center gap-1.5 border-b bg-muted/40 px-3.5 py-2 text-xs font-medium text-muted-foreground">
+            <Terminal className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+            លទ្ធផលលើអេក្រង់ (Output)
           </div>
           <div className="min-h-[68px] px-3.5 py-2.5 font-mono text-xs leading-5">
             {currentStep.outputSoFar ? (
-              <pre className="whitespace-pre-wrap text-emerald-300">
+              <pre className="whitespace-pre-wrap text-foreground dark:text-emerald-300">
                 {currentStep.outputSoFar}
               </pre>
             ) : (
-              <span className="italic text-slate-500">Nothing printed yet...</span>
+              <span lang="km" className="italic text-muted-foreground">មិនទាន់មានលទ្ធផលបង្ហាញ...</span>
             )}
           </div>
         </Card>

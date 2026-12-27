@@ -31,6 +31,7 @@ interface CodePlaygroundProps {
   compact?: boolean;
   size?: "compact" | "default" | "workspace";
   onCodeChange?: (nextCode: string) => void;
+  onRunResult?: (result: PyRunResult | null) => void;
   className?: string;
 }
 
@@ -44,13 +45,14 @@ export function CodePlayground({
   compact = false,
   size,
   onCodeChange,
+  onRunResult,
   className,
 }: CodePlaygroundProps) {
   const allWays: CodeExampleTab[] =
     alternativeExamples && alternativeExamples.length > 0
       ? [
           {
-            label: "Basic example",
+            label: "ឧទាហរណ៍មូលដ្ឋាន",
             explanation: "",
             code: initialCode,
             presetInputs,
@@ -80,7 +82,9 @@ export function CodePlayground({
     setActiveWayIdx(idx);
     setCode(target.code);
     setInputsRaw((target.presetInputs || []).join(", "));
-    setResult(autoRun ? runPython(target.code, { inputs: target.presetInputs }) : null);
+    const nextResult = autoRun ? runPython(target.code, { inputs: target.presetInputs }) : null;
+    setResult(nextResult);
+    onRunResult?.(nextResult);
     onCodeChange?.(target.code);
   };
 
@@ -90,6 +94,7 @@ export function CodePlayground({
       : [];
     const res = runPython(code, { inputs: parsedInputs });
     setResult(res);
+    onRunResult?.(res);
   };
 
   const handleReset = () => {
@@ -97,7 +102,9 @@ export function CodePlayground({
     const baseInputs = activeWay ? activeWay.presetInputs : presetInputs;
     setCode(baseCode);
     setInputsRaw((baseInputs || []).join(", "));
-    setResult(autoRun ? runPython(baseCode, { inputs: baseInputs }) : null);
+    const nextResult = autoRun ? runPython(baseCode, { inputs: baseInputs }) : null;
+    setResult(nextResult);
+    onRunResult?.(nextResult);
     onCodeChange?.(baseCode);
   };
 
@@ -166,32 +173,32 @@ export function CodePlayground({
           <span className="min-w-0 break-words font-mono text-xs font-semibold">{title}</span>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <div lang="km" className="ml-auto flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             variant="ghost"
             size="xs"
             onClick={handleCopy}
-            aria-label={copied ? "Code copied" : "Copy code"}
-            title="Copy code"
+            aria-label={copied ? "បានចម្លងកូដ" : "ចម្លងកូដ"}
+            title="ចម្លងកូដ"
           >
             {copied ? (
               <Check className="text-emerald-500" />
             ) : (
               <Copy />
             )}
-            <span className="hidden sm:inline">{copied ? "Copied" : "Copy"}</span>
+            <span className="hidden sm:inline">{copied ? "បានចម្លង" : "ចម្លង"}</span>
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="xs"
             onClick={handleReset}
-            aria-label="Reset code"
-            title="Reset code to original"
+            aria-label="កំណត់កូដឡើងវិញ"
+            title="ត្រឡប់ទៅកូដដើមវិញ"
           >
             <RotateCcw />
-            <span className="hidden sm:inline">Reset</span>
+            <span className="hidden sm:inline">កំណត់ឡើងវិញ</span>
           </Button>
           <Button
             type="button"
@@ -199,7 +206,7 @@ export function CodePlayground({
             onClick={handleRun}
           >
             <Play className="fill-current" />
-            Run code
+            ដំណើរការកូដ
           </Button>
         </div>
       </div>
@@ -244,17 +251,17 @@ export function CodePlayground({
 
       {/* Optional Sample Inputs Bar for input() examples */}
       {hasInputCall && (
-        <div className="flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2 text-xs">
+        <div lang="km" className="flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2 text-xs">
           <span className="inline-flex items-center gap-1 font-medium text-sky-700 dark:text-sky-300">
             <Keyboard className="size-3.5" />
-            Test input() values:
+            តម្លៃសាកល្បង input():
           </span>
           <input
             type="text"
             value={inputsRaw}
             onChange={(e) => setInputsRaw(e.target.value)}
-            placeholder="Comma-separated e.g. Ada, 2004 (or leave empty for prompt)"
-            aria-label="Test values for Python input()"
+            placeholder="បំបែកដោយសញ្ញាក្បៀស ឧ. Dara, 21"
+            aria-label="តម្លៃសាកល្បងសម្រាប់ Python input()"
             className="flex-1 min-w-[160px] rounded-md border border-sky-200 bg-background px-2 py-0.5 font-mono text-xs text-foreground outline-none focus:border-blue-500 dark:border-sky-800"
           />
         </div>
@@ -310,16 +317,22 @@ export function CodePlayground({
         </div>
       </div>
 
-      {/* Animated Terminal Output */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-slate-950 px-4 py-2 text-xs text-slate-300">
-        <span className="inline-flex items-center gap-2 font-semibold">
-          <Terminal className="size-3.5 text-emerald-400" aria-hidden="true" />
-          Output
+      {/* Light, Clean Terminal Output */}
+      <div lang="km" className="flex flex-wrap items-center justify-between gap-2 border-t bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
+          <Terminal className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          លទ្ធផល (Output)
         </span>
-        {!result && <span className="text-slate-400">Run code to see results</span>}
+        {!result && <span>ចុច «ដំណើរការកូដ» ដើម្បីសាកល្បង</span>}
         {result && (
-          <span className={result.ok ? "text-emerald-400" : "text-rose-400"}>
-            {result.ok ? "Finished" : "Error"}
+          <span
+            className={
+              result.ok
+                ? "font-medium text-emerald-700 dark:text-emerald-400"
+                : "font-medium text-rose-600 dark:text-rose-400"
+            }
+          >
+            {result.ok ? "រួចរាល់" : "មានកំហុស"}
           </span>
         )}
       </div>
@@ -332,7 +345,7 @@ export function CodePlayground({
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="border-t bg-slate-950 text-slate-100"
+              className="border-t bg-background dark:bg-slate-950/70"
             >
               <div
                 className={cn(
@@ -341,14 +354,14 @@ export function CodePlayground({
                 )}
               >
                 {result.output ? (
-                  <pre className="whitespace-pre-wrap text-emerald-300">{result.output}</pre>
+                  <pre className="whitespace-pre-wrap text-foreground dark:text-emerald-300">{result.output}</pre>
                 ) : result.ok ? (
-                  <span className="italic text-slate-500">(Program finished with no printed output)</span>
+                  <span lang="km" className="italic text-muted-foreground">(គ្មានលទ្ធផលបង្ហាញ)</span>
                 ) : null}
 
                 {result.error && (
-                  <div className="mt-1.5 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-950/50 px-2.5 py-1.5 text-rose-300">
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
+                  <div className="mt-1.5 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-rose-700 dark:text-rose-300">
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-rose-500" />
                     <span>{result.error}</span>
                   </div>
                 )}

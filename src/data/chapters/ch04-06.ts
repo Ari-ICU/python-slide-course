@@ -70,24 +70,24 @@ export const CHAPTER_04_TO_06_SLIDES: SlideData[] = [
     },
     lead: "The `if` statement executes an indented block of code only when its condition is `True`. Otherwise, Python skips the block.",
     syntaxAnatomy: {
-      title: "Anatomy of an if Statement",
+      title: "រចនាសម្ព័ន្ធរបស់ if Statement",
       parts: [
-        { token: "if", label: "Keyword", explain: "Starts the conditional check", tone: "purple" },
-        { token: "temp > 30", label: "Condition", explain: "Must evaluate to True or False", tone: "blue" },
-        { token: ":", label: "Colon", explain: "Marks the start of the indented block", tone: "amber" },
-        { token: "    print(...)", label: "Body", explain: "4-space indented lines run only if True", tone: "emerald" },
+        { token: "if", label: "ពាក្យគន្លឹះ (Keyword)", explain: "ចាប់ផ្តើមការពិនិត្យលក្ខខណ្ឌ", tone: "purple" },
+        { token: "temp > 30", label: "លក្ខខណ្ឌ (Condition)", explain: "ត្រូវផ្តល់លទ្ធផលជា `True` ឬ `False`", tone: "blue" },
+        { token: ":", label: "សញ្ញាចុចពីរ (Colon)", explain: "សម្គាល់ការចាប់ផ្តើមប្លុកកូដចូលបន្ទាត់", tone: "amber" },
+        { token: "    print(...)", label: "តួកូដ (Body)", explain: "កូដចូល ៤ ដកឃ្លា ដំណើរការតែពេល `True` ប៉ុណ្ណោះ", tone: "emerald" },
       ],
     },
     points: [
       {
         tag: "Colon :",
-        title: "Don't Forget the Colon",
-        desc: "Every `if` header ends with `:` followed by an indented body.",
+        title: "កុំភ្លេចសញ្ញាចុចពីរ (:)",
+        desc: "គ្រប់ក្បាល `if` ត្រូវបញ្ចប់ដោយ `:` រួចចូលបន្ទាត់ ៤ ដកឃ្លា។",
       },
       {
         tag: "Indentation",
-        title: "Block Scope",
-        desc: "Unindented lines after the block always run regardless of the condition.",
+        title: "ដែនកំណត់ប្លុកកូដ (Indentation)",
+        desc: "បន្ទាត់ដែលមិនចូលបន្ទាត់ខាងក្រោម នឹងដំណើរការជានិច្ច ទោះលក្ខខណ្ឌ `False` ក៏ដោយ។",
       },
     ],
     codeBlock: {
@@ -120,24 +120,24 @@ print("Weather check complete.")  # always runs (not indented)`,
     lead: "Use `if-else` when you have two mutually exclusive outcomes: exactly one branch will execute, never both.",
     columns: [
       {
-        title: "Standard if-else",
+        title: "ទម្រង់ if-else ធម្មតា",
         tone: "blue",
-        rule: "Either / Or",
+        rule: "ជ្រើសផ្លូវណាមួយ (Either / Or)",
         example: `score = 68
 if score >= 50:
     print("Result: PASS")
 else:
     print("Result: FAIL")`,
-        desc: "`else:` takes no condition — it catches everything when `if` is `False`.",
+        desc: "`else:` មិនមានលក្ខខណ្ឌទេ — វាដំណើរការពេលលក្ខខណ្ឌ `if` ជា `False`។",
       },
       {
-        title: "Inline Ternary (Optional)",
+        title: "ទម្រង់ខ្លី ១ បន្ទាត់ (Ternary)",
         tone: "emerald",
-        rule: "1-Line Shorthand",
+        rule: "សរសេរខ្លីលើបន្ទាត់តែមួយ",
         example: `score = 68
 status = "PASS" if score >= 50 else "FAIL"
 print("Result:", status)`,
-        desc: "Great for short value assignments, while full `if-else` is best for multi-line logic.",
+        desc: "ល្អសម្រាប់កំណត់តម្លៃខ្លីៗ ចំណែក `if-else` ធម្មតាល្អសម្រាប់កូដច្រើនបន្ទាត់។",
       },
     ],
     codeBlock: {
@@ -170,16 +170,16 @@ else:                # runs when if is False
     lead: "Chain multiple conditions with `elif`. Python checks top-to-bottom and runs ONLY the first branch that is `True`.",
     rules: [
       {
-        label: "Top-to-Bottom",
-        text: "Order matters! Put stricter/higher thresholds (`>= 90`) before lower ones (`>= 80`).",
+        label: "ពិនិត្យពីលើចុះក្រោម",
+        text: "លំដាប់សំខាន់ណាស់! ដាក់កម្រិតខ្ពស់ (`>= 90`) មុនកម្រិតទាប (`>= 80`)។",
       },
       {
-        label: "First Match Wins",
-        text: "Once a condition is `True`, Python skips all remaining `elif` and `else` blocks.",
+        label: "ជ្រើសផ្លូវពិតដំបូង",
+        text: "ពេលលក្ខខណ្ឌណាមួយ `True` ភ្លាម Python រំលង `elif` និង `else` ខាងក្រោមទាំងអស់។",
       },
       {
-        label: "Fallback else",
-        text: "End with `else:` to handle any case that did not match earlier checks.",
+        label: "ផ្លូវចុងក្រោយ else",
+        text: "ដាក់ `else:` នៅចុងក្រោយ ដើម្បីចាប់យកករណីដែលមិនត្រូវនឹងលក្ខខណ្ឌខាងលើ។",
       },
     ],
     tracer: {
@@ -219,18 +219,18 @@ print("Grade:", grade)`,
     points: [
       {
         tag: "Two Levels",
-        title: "Indent 4 Spaces Per Level",
-        desc: "Outer `if` is indented 4 spaces; inner `if` body is indented 8 spaces.",
+        title: "ចូលបន្ទាត់ ៤ ដកឃ្លាក្នុងមួយជាន់",
+        desc: "`if` ខាងក្រៅចូល ៤ ដកឃ្លា ចំណែកតួ `if` ខាងក្នុងចូល ៨ ដកឃ្លា។",
       },
       {
         tag: "Clean Depth",
-        title: "Keep Nesting Shallow",
-        desc: "2 levels is easy to read. Beyond 3 levels, combine conditions with `and` or use `elif`.",
+        title: "កុំដាក់ជ្រៅពេក",
+        desc: "២ ជាន់គឺងាយអាន។ បើលើសពី ៣ ជាន់ គួរប្រើ `and` ឬ `elif` ជំនួសវិញ។",
       },
       {
         tag: "Real Example",
-        title: "Login & Role Check",
-        desc: "First check if the user is logged in, then check whether they have admin access.",
+        title: "ពិនិត្យការចូលគណនី និងតួនាទី",
+        desc: "ពិនិត្យសិនថាបានចូលគណនី (`is_logged_in`) ឬនៅ រួចទើបពិនិត្យថាជា `admin` ឬអត់។",
       },
     ],
     codeBlock: {
@@ -265,16 +265,16 @@ else:                               # runs if not logged in
       answer: "Python runs the first branch whose condition is true and skips the remaining branches.",
     },
     lead: "Build a real-world pricing rule using `if-elif-else` and nested or compound conditions.",
-    task: "Write pricing logic for `age = 15`, `is_student = True`: Child (`age < 12`) = `$5`, Teen/Student (`age <= 18` or `is_student`) = `$8`, Senior (`age >= 65`) = `$6`, otherwise Adult = `$12`. Print `Ticket price: $8`.",
+    task: "សរសេរលក្ខខណ្ឌគិតថ្លៃសំបុត្រសម្រាប់ `age = 15`, `is_student = True`៖ កុមារ (`age < 12`) = `$5`, មនុស្សចាស់ (`age >= 65`) = `$6`, យុវវ័យ ឬសិស្ស (`age <= 18` ឬ `is_student`) = `$8`, ក្រៅពីនេះ = `$12`។ បង្ហាញ `Ticket price: $8`។",
     expectedOutput: "Ticket price: $8",
     starterCode: `age = 15
 is_student = True
 
-# Write your if / elif / else rules below:
+# សរសេរលក្ខខណ្ឌ if / elif / else ខាងក្រោម៖
 price = 0
 
 print(f"Ticket price: \${price}")`,
-    hint: "Check `if age < 12: price = 5`, `elif age >= 65: price = 6`, `elif age <= 18 or is_student: price = 8`, `else: price = 12`.",
+    hint: "ពិនិត្យតាមលំដាប់៖ `if age < 12: price = 5`, `elif age >= 65: price = 6`, `elif age <= 18 or is_student: price = 8`, `else: price = 12`។",
     solutionCode: `age = 15
 is_student = True
 
