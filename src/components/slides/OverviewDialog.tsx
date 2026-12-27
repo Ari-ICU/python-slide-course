@@ -9,8 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { MODULES, SLIDES } from "@/data/slides";
+import { KHMER_LESSONS } from "@/data/course-khmer";
+import { COURSE_CHAPTERS } from "@/data/course-outline";
 import { cn } from "@/lib/utils";
 
 interface OverviewDialogProps {
@@ -29,43 +29,34 @@ export function OverviewDialog({
   const [query, setQuery] = useState("");
   const [activeChapter, setActiveChapter] = useState<string>("all");
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.trim().toLowerCase().replace(/[០-៩]/g, (digit) => String(digit.charCodeAt(0) - 0x17e0));
 
   const groupedModules = useMemo(() => {
-    return MODULES.filter((m) => activeChapter === "all" || m.id === activeChapter)
-      .map((mod) => {
-        const slides = SLIDES.map((slide, idx) => ({ slide, idx })).filter(
-          ({ slide }) => {
-            if (slide.id === "welcome") return false;
-            if (slide.moduleId !== mod.id) return false;
-            if (!normalizedQuery) return true;
-            return (
-              slide.title.toLowerCase().includes(normalizedQuery) ||
-              slide.badge.toLowerCase().includes(normalizedQuery) ||
-              mod.title.toLowerCase().includes(normalizedQuery)
-            );
-          }
-        );
-        return { mod, slides };
-      })
+    return COURSE_CHAPTERS.filter((chapter) => activeChapter === "all" || chapter.id === activeChapter)
+      .map((mod) => ({
+        mod,
+        slides: mod.topics.filter(({ slide, title }) =>
+          `${title} ${slide.badge} ${mod.title} ${mod.number} ${KHMER_LESSONS[slide.id]?.points.join(" ") ?? ""}`.toLowerCase().includes(normalizedQuery)
+        ),
+      }))
       .filter((group) => group.slides.length > 0);
   }, [activeChapter, normalizedQuery]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[86vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
-        <DialogHeader className="border-b border-border/70 px-6 py-4">
+      <DialogContent className="flex max-h-[min(86dvh,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
+        <DialogHeader className="shrink-0 border-b border-border/70 px-4 py-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
             <div>
               <DialogTitle className="flex items-center gap-2 text-base font-bold">
                 <BookOpen className="size-4 text-primary" />
-                Course Contents
+                Course contents
                 <span className="font-mono text-xs font-medium text-muted-foreground">
-                  ({SLIDES.length} slides · 11 chapters)
+                  ({COURSE_CHAPTERS.length} chapters)
                 </span>
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs">
-                Search by topic or section number (e.g. 6.8, lambda, pandas) and click to jump.
+                <span lang="km">ស្វែងរកតាមពាក្យគន្លឹះ ដូចជា <span lang="en">lambda</span> ឬលេខមេរៀន ៦.៨។</span>
               </DialogDescription>
             </div>
           </div>
@@ -78,7 +69,8 @@ export function OverviewDialog({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search lessons, topics, or section numbers..."
+                aria-label="Search topics"
+                placeholder="Search topics"
                 className="h-9 w-full rounded-lg border border-border/80 bg-muted/35 pl-8.5 pr-8 text-sm text-foreground placeholder:text-muted-foreground/75 focus:border-primary/60 focus:bg-background focus:outline-none"
               />
               {query && (
@@ -96,6 +88,7 @@ export function OverviewDialog({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                aria-pressed={activeChapter === "all"}
                 onClick={() => setActiveChapter("all")}
                 className={cn(
                   "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
@@ -106,14 +99,15 @@ export function OverviewDialog({
               >
                 All
               </button>
-              {MODULES.map((mod) => {
+              {COURSE_CHAPTERS.map((mod) => {
                 const selected = activeChapter === mod.id;
                 return (
                   <button
                     key={mod.id}
                     type="button"
                     onClick={() => setActiveChapter(mod.id)}
-                    title={`Chapter ${mod.number}: ${mod.title}`}
+                    aria-pressed={selected}
+                    aria-label={`Chapter ${mod.number}, ${mod.title}`}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs font-semibold transition-colors cursor-pointer",
                       selected
@@ -121,10 +115,6 @@ export function OverviewDialog({
                         : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
-                    <span
-                      className="size-1.5 rounded-full"
-                      style={{ backgroundColor: mod.color }}
-                    />
                     {mod.number}
                   </button>
                 );
@@ -133,20 +123,21 @@ export function OverviewDialog({
           </div>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[60vh] flex-1 px-6 py-4">
+        <div
+          role="region"
+          aria-label="Lesson results"
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        >
           <div className="space-y-6 pb-2">
             {groupedModules.length === 0 ? (
               <div className="py-12 text-center text-sm text-muted-foreground">
-                No slides matched &ldquo;{query}&rdquo;. Try searching a chapter number or keyword.
+                No slides matched “{query}”. Try a chapter number or keyword.
               </div>
             ) : (
               groupedModules.map(({ mod, slides }) => (
                 <div key={mod.id} className="space-y-2.5">
                   <div className="flex items-center gap-2 border-b border-border/50 pb-1.5">
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: mod.color }}
-                    />
                     <span className="font-mono text-xs font-bold text-muted-foreground">
                       CH {mod.number}
                     </span>
@@ -158,35 +149,27 @@ export function OverviewDialog({
                     </span>
                   </div>
 
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {slides.map(({ slide, idx }) => {
-                      const active = idx === currentIdx;
+                  <div className="grid gap-x-5 sm:grid-cols-2">
+                    {slides.map(({ slide, index, section, title }) => {
+                      const active = index === currentIdx;
                       return (
                         <button
                           key={slide.id}
                           type="button"
+                          aria-current={active ? "step" : undefined}
                           onClick={() => {
-                            onSelectSlide(idx);
+                            onSelectSlide(index);
                             onOpenChange(false);
                           }}
                           className={cn(
-                            "group flex flex-col justify-between rounded-xl border p-3 text-left transition-all cursor-pointer",
+                            "grid min-w-0 cursor-pointer grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-2 rounded-sm border-b px-2 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-ring",
                             active
-                              ? "border-primary bg-primary/[0.06] ring-1 ring-primary/30"
-                              : "border-border/70 bg-card hover:border-primary/45 hover:bg-muted/35"
+                              ? "bg-primary/5 text-primary"
+                              : "hover:bg-muted"
                           )}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-semibold text-muted-foreground">
-                              #{String(idx + 1).padStart(2, "0")}
-                            </span>
-                            <span className="text-[10.5px] text-muted-foreground">
-                              {slide.notes.duration}
-                            </span>
-                          </div>
-                          <div className="mt-1.5 text-[13.5px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
-                            {slide.title}
-                          </div>
+                          <span className="font-mono text-xs text-muted-foreground">{section}</span>
+                          <span className="min-w-0 text-sm font-medium leading-snug">{title}</span>
                         </button>
                       );
                     })}
@@ -195,7 +178,7 @@ export function OverviewDialog({
               ))
             )}
           </div>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -24,10 +22,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
@@ -36,7 +31,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { InteractiveDotBackground } from "@/components/slides/InteractiveDotBackground";
+import { ChapterPicker } from "@/components/slides/ChapterPicker";
+import { ChapterOutline } from "@/components/slides/ChapterOutline";
 import { OverviewDialog } from "@/components/slides/OverviewDialog";
 import { SlideRenderer } from "@/components/slides/SlideRenderer";
 import {
@@ -48,10 +44,12 @@ import {
 } from "@/lib/course-storage";
 import { getVideoMatchForSlide } from "@/lib/video-slide-sync";
 import { cn } from "@/lib/utils";
-import { MODULES, SLIDES } from "@/data/slides";
+import { COURSE_CHAPTERS } from "@/data/course-outline";
+import { SLIDES } from "@/data/slides";
 
 export function SlideDeck() {
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [direction, setDirection] = useState(1);
   const [overviewOpen, setOverviewOpen] = useState(false);
@@ -61,7 +59,8 @@ export function SlideDeck() {
   const hasRestoredRef = useRef(false);
 
   const slide = SLIDES[currentIdx] || SLIDES[0];
-  const currentModule = MODULES.find((m) => m.id === slide.moduleId) || MODULES[0];
+  const currentModule = COURSE_CHAPTERS.find((chapter) => chapter.id === slide.moduleId) ?? COURSE_CHAPTERS[0];
+  const isWelcome = slide.id === "welcome";
   const currentVideoMatch = getVideoMatchForSlide(slide, currentIdx + 1);
   const progressPct = Math.round(((currentIdx + 1) / SLIDES.length) * 100);
 
@@ -76,8 +75,8 @@ export function SlideDeck() {
 
   const jumpToModule = useCallback(
     (moduleId: string) => {
-      const idx = SLIDES.findIndex((s) => s.id !== "welcome" && s.moduleId === moduleId);
-      if (idx !== -1) goToSlide(idx);
+      const firstTopic = COURSE_CHAPTERS.find((chapter) => chapter.id === moduleId)?.topics[0];
+      if (firstTopic) goToSlide(firstTopic.index);
     },
     [goToSlide]
   );
@@ -184,6 +183,8 @@ export function SlideDeck() {
           target.tagName === "SELECT" ||
           target.isContentEditable);
 
+      if (e.key === " " && target?.closest('button, a[href], summary, [role="button"]')) return;
+      if (target?.closest('[role="menu"], [role="dialog"]')) return;
       if (isEditing || e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
@@ -236,15 +237,15 @@ export function SlideDeck() {
     <>
       <div className="no-print flex min-h-screen flex-col bg-background text-foreground">
         {/* Clean, Minimal Top Navigation Bar */}
-        <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md">
-          <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-4 px-4">
+        <header className="sticky top-0 z-30 border-b bg-background">
+          <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-1 px-2 sm:gap-4 sm:px-4">
             {/* Left: Brand + Single Module Switcher */}
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => goToSlide(0)}
                 className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted/80 transition-colors cursor-pointer"
-                title="Back to Welcome Slide"
+                aria-label="Python course home"
               >
                 <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
                   <Terminal className="size-3.5" />
@@ -256,84 +257,20 @@ export function SlideDeck() {
 
               <span className="text-muted-foreground/40 text-sm select-none hidden sm:inline">/</span>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 gap-2 px-2.5 font-medium text-foreground/90"
-                    />
-                  }
-                >
-                  <span
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: currentModule.color }}
-                  />
-                  <span className="truncate max-w-[180px] sm:max-w-none">
-                    <span className="font-mono text-xs text-muted-foreground mr-1.5">
-                      {currentModule.number}
-                    </span>
-                    {currentModule.title}
-                  </span>
-                  <ChevronDown className="size-3.5 text-muted-foreground" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-72 max-h-[75vh] overflow-y-auto">
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel className="text-xs text-muted-foreground">
-                      Course Chapters (11)
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {MODULES.map((mod) => {
-                      const active = slide.id !== "welcome" && mod.id === currentModule.id;
-                      const count = SLIDES.filter(
-                        (s) => s.id !== "welcome" && s.moduleId === mod.id
-                      ).length;
-                      return (
-                        <DropdownMenuItem
-                          key={mod.id}
-                          onClick={() => jumpToModule(mod.id)}
-                          className="justify-between gap-2 cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <span
-                              className="size-2 shrink-0 rounded-full"
-                              style={{ backgroundColor: mod.color }}
-                            />
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {mod.number}
-                            </span>
-                            <span className="truncate">{mod.title}</span>
-                          </span>
-                          <span className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-mono text-[10.5px] text-muted-foreground">
-                              {count}
-                            </span>
-                            {active && <Check className="size-3.5 text-primary" />}
-                          </span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => setOverviewOpen(true)}
-                    className="cursor-pointer font-medium"
-                  >
-                    <LayoutGrid className="size-4" />
-                    Search All {SLIDES.length} Slides (O)
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ChapterPicker
+                currentChapter={isWelcome ? undefined : currentModule}
+                onSelectChapter={jumpToModule}
+                onSearch={() => setOverviewOpen(true)}
+              />
             </div>
 
             {/* Right: Quiet Action Controls */}
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <Link
+                      aria-label="Khmer videos"
                       href={currentVideoMatch.href}
                       onClick={() =>
                         savePendingVideoTarget({
@@ -351,7 +288,7 @@ export function SlideDeck() {
                   }
                 >
                   <Film className="text-blue-600 dark:text-blue-400" />
-                  <span className="hidden sm:inline">Khmer Videos</span>
+                  <span className="hidden md:inline">Khmer videos</span>
                 </TooltipTrigger>
                 <TooltipContent>
                   Watch Khmer Video — {currentVideoMatch.chapter.title} (V)
@@ -362,6 +299,7 @@ export function SlideDeck() {
                 <TooltipTrigger
                   render={
                     <Link
+                      aria-label="Python scratchpad"
                       href="/scratchpad/"
                       onClick={() => saveLastSlideNumber(currentIdx + 1)}
                       className={cn(
@@ -371,7 +309,7 @@ export function SlideDeck() {
                   }
                 >
                   <Code2 />
-                  <span className="hidden sm:inline">Scratchpad</span>
+                  <span className="hidden md:inline">Scratchpad</span>
                 </TooltipTrigger>
                 <TooltipContent>Open Live Python Scratchpad (P)</TooltipContent>
               </Tooltip>
@@ -441,7 +379,7 @@ export function SlideDeck() {
 
         {/* Main Slide Stage */}
         <main
-          className="bg-dot-stage relative flex-1 flex items-center justify-center px-3 py-5 sm:px-6 sm:py-7"
+          className="flex-1 px-3 py-4 sm:px-6 sm:py-6"
           onTouchStart={(e) => {
             touchStartX.current = e.changedTouches[0].clientX;
           }}
@@ -455,22 +393,27 @@ export function SlideDeck() {
             }
           }}
         >
-          <InteractiveDotBackground accentColor={currentModule.color} />
-          <div className="relative z-10 w-full max-w-6xl">
-            <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-5 shadow-[0_8px_30px_rgb(15_23_42_/_0.05)] dark:shadow-[0_10px_32px_rgb(0_0_0_/_0.35)] sm:p-8 lg:p-10">
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1 transition-colors duration-300"
-                style={{ backgroundColor: currentModule.color }}
+          <div className={cn("mx-auto max-w-7xl items-start gap-5", !isWelcome && "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]")}>
+            {!isWelcome && (
+              <ChapterOutline
+                chapter={currentModule}
+                currentIdx={currentIdx}
+                onSelectSlide={goToSlide}
+                onSearch={() => setOverviewOpen(true)}
               />
+            )}
+            <article className={cn(
+              "min-w-0",
+              !isWelcome && "rounded-xl border bg-card p-4 sm:p-7 lg:p-8"
+            )}>
               <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={slide.id}
                   custom={direction}
-                  initial={{ opacity: 0, x: direction * 26 }}
+                  initial={{ opacity: 0, x: reduceMotion ? 0 : direction * 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: direction * -26 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  exit={{ opacity: 0, x: reduceMotion ? 0 : direction * -16 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
                 >
                   <SlideRenderer
                     slide={slide}
@@ -482,12 +425,12 @@ export function SlideDeck() {
                   />
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </article>
           </div>
         </main>
 
         {/* Bottom Presentation Footer */}
-        <footer className="sticky bottom-0 z-20 border-t bg-background/90 backdrop-blur-md">
+        <footer className="sticky bottom-0 z-20 border-t bg-background">
           <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
             <Button
               type="button"
@@ -497,7 +440,7 @@ export function SlideDeck() {
               disabled={currentIdx === 0}
             >
               <ChevronLeft />
-              Previous
+              <span>Previous</span>
             </Button>
 
             {/* Clean Slide Counter */}
@@ -505,12 +448,9 @@ export function SlideDeck() {
               type="button"
               onClick={() => setOverviewOpen(true)}
               title="Open Course Contents & Search (O)"
-              className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-muted/40 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 font-mono text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span
-                className="size-1.5 rounded-full"
-                style={{ backgroundColor: currentModule.color }}
-              />
+              <LayoutGrid aria-hidden="true" className="size-3.5" />
               <span>
                 {String(currentIdx + 1).padStart(2, "0")} / {SLIDES.length}
               </span>

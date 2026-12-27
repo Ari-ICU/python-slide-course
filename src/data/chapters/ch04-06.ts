@@ -24,7 +24,7 @@ export const CHAPTER_04_TO_06_SLIDES: SlideData[] = [
           term: "if / else",
           badge: "2 Branches",
           meaning: "Runs the `if` block when `True`, or the `else` block when `False`.",
-          exampleHint: "if age >= 18: ... else: ...",
+          exampleHint: "if age >= 18:\n    ...\nelse:\n    ...",
           tone: "emerald",
         },
         {
@@ -64,6 +64,10 @@ export const CHAPTER_04_TO_06_SLIDES: SlideData[] = [
     layout: "split-code",
     badge: "Chapter 04 · 4.1",
     title: "4.1 if Statement",
+    practice: {
+      prompt: "If `temperature = 22`, which line(s) print in the example above?",
+      answer: "Only `Weather check complete.` prints. Because `22 > 30` is `False`, Python skips the indented `if` body.",
+    },
     lead: "The `if` statement executes an indented block of code only when its condition is `True`. Otherwise, Python skips the block.",
     syntaxAnatomy: {
       title: "Anatomy of an if Statement",
@@ -90,11 +94,10 @@ export const CHAPTER_04_TO_06_SLIDES: SlideData[] = [
       title: "4.1 · if_statement.py",
       code: `temperature = 34
 
-if temperature > 30:
-    print("It's hot today!")
-    print("Remember to drink water.")
+if temperature > 30:              # 34 > 30 is True
+    print("It is hot!")           # runs because condition is True
 
-print("Weather check complete.")`,
+print("Weather check complete.")  # always runs (not indented)`,
     },
     notes: {
       duration: "3 min",
@@ -110,6 +113,10 @@ print("Weather check complete.")`,
     layout: "compare",
     badge: "Chapter 04 · 4.2",
     title: "4.2 if-else Statement",
+    practice: {
+      prompt: "Change `number` from `7` to `8`. Which branch runs and what prints?",
+      answer: "The `if` branch runs and prints `Even`, because `8 % 2 == 0` is `True`, so `else` is skipped.",
+    },
     lead: "Use `if-else` when you have two mutually exclusive outcomes: exactly one branch will execute, never both.",
     columns: [
       {
@@ -135,12 +142,12 @@ print("Result:", status)`,
     ],
     codeBlock: {
       title: "4.2 · if_else.py",
-      code: `number = 17
+      code: `number = 7
 
-if number % 2 == 0:
-    print(f"{number} is EVEN")
-else:
-    print(f"{number} is ODD")`,
+if number % 2 == 0:  # 7 % 2 is 1 -> False
+    print("Even")    # skipped
+else:                # runs when if is False
+    print("Odd")     # Odd`,
     },
     notes: {
       duration: "3 min",
@@ -156,6 +163,10 @@ else:
     layout: "step-tracer",
     badge: "Chapter 04 · 4.3",
     title: "4.3 if-elif-else Statement",
+    practice: {
+      prompt: "If `score = 92`, what grade is assigned and why doesn't it become `\"B\"`?",
+      answer: "`grade` becomes `\"A\"`. Once `score >= 90` is `True`, Python skips every remaining `elif` and `else` branch.",
+    },
     lead: "Chain multiple conditions with `elif`. Python checks top-to-bottom and runs ONLY the first branch that is `True`.",
     rules: [
       {
@@ -175,13 +186,13 @@ else:
       title: "4.3 · grade_checker.py",
       code: `score = 84
 
-if score >= 90:
-    grade = "A"
-elif score >= 80:
-    grade = "B"
-elif score >= 70:
+if score >= 90:      # 84 >= 90 is False
+    grade = "A"      # skipped
+elif score >= 80:    # 84 >= 80 is True
+    grade = "B"      # runs!
+elif score >= 70:    # skipped (already matched)
     grade = "C"
-else:
+else:                # skipped
     grade = "F"
 
 print("Grade:", grade)`,
@@ -200,6 +211,10 @@ print("Grade:", grade)`,
     layout: "split-code",
     badge: "Chapter 04 · 4.4",
     title: "4.4 Nested Conditional Statements",
+    practice: {
+      prompt: "If `is_logged_in = False` and `role = \"admin\"`, what does the program print?",
+      answer: "It prints `Please sign in first.` Because the outer `if` is `False`, Python never checks the inner `if role == \"admin\"`.",
+    },
     lead: "Place one `if` inside another when a second check only makes sense after the first check passes.",
     points: [
       {
@@ -223,12 +238,12 @@ print("Grade:", grade)`,
       code: `is_logged_in = True
 role = "admin"
 
-if is_logged_in:
-    if role == "admin":
+if is_logged_in:                    # outer check: True
+    if role == "admin":             # inner check: True
         print("Welcome to Admin Dashboard")
     else:
         print("Welcome to Student Portal")
-else:
+else:                               # runs if not logged in
     print("Please sign in first.")`,
     },
     notes: {
@@ -245,6 +260,10 @@ else:
     layout: "exercise",
     badge: "Chapter 04 · 4.5 · Exercise",
     title: "4.5 Practical Problem Solving: Cinema Ticket Pricer",
+    practice: {
+      prompt: "Which branch runs when more than one test in an `if` / `elif` chain is true?",
+      answer: "Python runs the first branch whose condition is true and skips the remaining branches.",
+    },
     lead: "Build a real-world pricing rule using `if-elif-else` and nested or compound conditions.",
     task: "Write pricing logic for `age = 15`, `is_student = True`: Child (`age < 12`) = `$5`, Teen/Student (`age <= 18` or `is_student`) = `$8`, Senior (`age >= 65`) = `$6`, otherwise Adult = `$12`. Print `Ticket price: $8`.",
     expectedOutput: "Ticket price: $8",
@@ -368,14 +387,14 @@ print("Lesson 5")`,
     ],
     codeBlock: {
       title: "5.1 · why_loops.py",
-      code: `for day in range(1, 6):
-    print(f"Day {day}: Practice Python for 30 mins")`,
+      code: `for i in range(1, 4):
+    print(i)`,
     },
     notes: {
       duration: "3 min",
       goal: "Motivate loops by contrasting manual repetition vs iteration.",
       say: "DRY stands for 'Don't Repeat Yourself' — loops are our #1 tool for clean DRY code.",
-      ask: "What do you change to print 10 days instead of 5?",
+      ask: "What stop value in range(1, stop) would make the loop print 1 through 10?",
       watchOut: "Highlight that `range(1, 6)` stops at 5, not 6.",
     },
   },
@@ -542,21 +561,18 @@ print("Reverse:", list(range(5, 0, -1)))`,
     ],
     codeBlock: {
       title: "5.5 · break_continue.py",
-      code: `scores = [85, -1, 92, 0, 78]
-
-for s in scores:
-    if s < 0:
-        continue  # skip invalid negative score
-    if s == 0:
-        print("Found zero — stopping early!")
-        break
-    print("Valid score:", s)`,
+      code: `for number in [1, -1, 2, 0, 3]:
+    if number < 0:
+        continue  # skip -1
+    if number == 0:
+        break     # stop at 0
+    print(number)`,
     },
     notes: {
       duration: "4 min",
       goal: "Contrast `break` vs `continue` clearly.",
       say: "Think of `break` as leaving the cinema early, and `continue` as skipping one song in a playlist.",
-      ask: "Why didn't `78` get printed in the example?",
+      ask: "Why does the example skip -1 and never reach 3?",
       watchOut: "In `while` loops, make sure the counter updates before `continue` to avoid infinite loops.",
     },
   },
@@ -586,17 +602,15 @@ for s in scores:
     ],
     codeBlock: {
       title: "5.6 · nested_loops.py",
-      code: `for row in range(1, 4):
-    line = ""
-    for col in range(1, 4):
-        line += f"{row * col:3d} "
-    print(f"Row {row}: {line}")`,
+      code: `for row in range(1, 3):
+    for col in range(1, 3):
+        print(row, col)`,
     },
     notes: {
       duration: "4 min",
       goal: "Explain outer vs inner loop execution order.",
-      say: "For `row = 1`, `col` finishes 1, 2, 3 completely before `row` moves to 2.",
-      ask: "How many times does `row * col` execute in a 3×3 grid?",
+      say: "For row = 1, the inner loop prints both columns before row moves to 2.",
+      ask: "How many pairs are printed when each loop runs twice?",
       watchOut: "Warn against reusing `i` for both outer and inner loops.",
     },
   },
@@ -626,14 +640,14 @@ for s in scores:
     ],
     codeBlock: {
       title: "5.7 · sequence_loops.py",
-      code: `students = ["Dara", "Mina", "Sokha"]
-scores = [92, 85, 79]
+      code: `names = ["Dara", "Mina"]
+scores = [8, 9]
 
-for rank, name in enumerate(students, 1):
-    print(f"#{rank}: {name}")
+for i, name in enumerate(names, 1):
+    print(i, name)
 
-for name, score in zip(students, scores):
-    print(f"{name} — {score} pts")`,
+for name, score in zip(names, scores):
+    print(name, score)`,
     },
     notes: {
       duration: "4 min",
@@ -649,6 +663,10 @@ for name, score in zip(students, scores):
     layout: "exercise",
     badge: "Chapter 05 · 5.8 · Exercise",
     title: "5.8 Practical Exercises: Multiplication Table & Even Sum",
+    practice: {
+      prompt: "What values does `range(1, 6)` produce for the multiplication table?",
+      answer: "It produces 1 through 5. The stop value 6 is excluded.",
+    },
     lead: "Use `for` and `range()` to print the 5× table (1 to 5) and sum all even numbers from 1 to 10.",
     task: "Print `5 x 1 = 5` through `5 x 5 = 25`, then compute and print `Sum of evens (1-10): 30`.",
     expectedOutput: "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15\n5 x 4 = 20\n5 x 5 = 25\nSum of evens (1-10): 30",
@@ -851,18 +869,18 @@ print("Sorted:", fruits, "| Count:", len(fruits))`,
     },
     codeBlock: {
       title: "6.3 · indexing_slicing.py",
-      code: `langs = ["Python", "SQL", "JS", "Go", "Rust"]
+      code: `values = [10, 20, 30, 40]
 
-print("First:", langs[0], "| Last:", langs[-1])
-print("Middle [1:4]:", langs[1:4])
-print("First 3 [:3]:", langs[:3])
-print("Reversed [::-1]:", langs[::-1])`,
+print(values[0])    # 10
+print(values[-1])   # 40
+print(values[1:3])  # [20, 30]
+print(values[::-1]) # [40, 30, 20, 10]`,
     },
     notes: {
       duration: "4 min",
       goal: "Master 0-based indexing, negative indexing, and `[start:stop:step]` slicing.",
       say: "Just like `range()`, slicing includes `start` and excludes `stop`.",
-      ask: "What does `langs[-2:]` return?",
+      ask: "What does values[-2:] return?",
       watchOut: "Indexing past the end raises `IndexError`, while slicing safely clips to the end.",
     },
   },
@@ -892,18 +910,18 @@ print("Reversed [::-1]:", langs[::-1])`,
     ],
     codeBlock: {
       title: "6.4 · tuples.py",
-      code: `location = (11.5564, 104.9282)
-lat, lng = location  # tuple unpacking
+      code: `point = (2, 3)
+x, y = point
 
-print(f"Phnom Penh → Lat: {lat}, Lng: {lng}")
-print("Count of 11.5564:", location.count(11.5564))
-print("Length:", len(location))`,
+print(x)           # 2
+print(y)           # 3
+print(len(point))  # 2`,
     },
     notes: {
       duration: "3 min",
       goal: "Teach tuple immutability, unpacking, and common tuple operations.",
-      say: "Try adding `location[0] = 0` to see Python's `TypeError` protecting immutable data.",
-      ask: "Why is unpacking `lat, lng = location` cleaner than `location[0]` and `location[1]`?",
+      say: "Unpack point into x and y, then try assigning point[0] to see why tuples are immutable.",
+      ask: "What values are assigned to x and y by x, y = point?",
       watchOut: "Mention the single-element trailing comma gotcha `(5,)`.",
     },
   },
@@ -933,18 +951,18 @@ print("Length:", len(location))`,
     ],
     codeBlock: {
       title: "6.5 · sets_demo.py",
-      code: `python_class = {"Dara", "Mina", "Sokha"}
-sql_class = {"Mina", "Vanna", "Sokha"}
+      code: `a = {1, 2}
+b = {2, 3}
 
-print("Both classes:", python_class.intersection(sql_class))
-print("Either class:", python_class.union(sql_class))
-print("Only Python:", python_class.difference(sql_class))`,
+print(sorted(a.intersection(b)))  # [2]
+print(sorted(a.union(b)))  # [1, 2, 3]
+print(sorted(a.difference(b)))  # [1]`,
     },
     notes: {
       duration: "4 min",
       goal: "Show deduplication and set algebra (`|`, `&`, `-`).",
-      say: "Set intersection `&` finds common elements in 1 line instead of nested loops!",
-      ask: "Can you index a set with `python_class[0]`? (No — sets are unordered!)",
+      say: "Compare the three results using the same two sets. sorted() keeps the display order predictable.",
+      ask: "Why can you use a[0] on a list but not on a set?",
       watchOut: "Remind students to use `set()` for an empty set, never `{}`.",
     },
   },
@@ -968,14 +986,12 @@ print("Only Python:", python_class.difference(sql_class))`,
     },
     codeBlock: {
       title: "6.6 · dict_operations.py",
-      code: `student = {"name": "Mina", "age": 21, "gpa": 3.85}
+      code: `student = {"name": "Mina", "score": 8}
 
-student["gpa"] = 3.92          # update value
-student["major"] = "CS"        # add new key
-email = student.get("email", "Not provided")
-
-print("Student:", student)
-print("Email:", email)`,
+print(student["name"])  # Mina
+student["score"] = 9
+print(student["score"])  # 9
+print(student.get("email", "Not provided"))`,
     },
     notes: {
       duration: "4 min",
@@ -1011,12 +1027,10 @@ print("Email:", email)`,
     ],
     codeBlock: {
       title: "6.7 · iterate_structures.py",
-      code: `menu = {"Latte": 3.50, "Tea": 2.00, "Mocha": 4.25}
+      code: `menu = {"Tea": 2, "Coffee": 3}
 
-print("--- Affordable Drinks (<= $3.50) ---")
 for drink, price in menu.items():
-    if price <= 3.50:
-        print(f"{drink}: \${price:.2f}")`,
+    print(drink, price)`,
     },
     notes: {
       duration: "4 min",
@@ -1056,18 +1070,17 @@ evens_sq = [n * n for n in nums if n % 2 == 0]`,
     ],
     codeBlock: {
       title: "6.8 · list_comprehensions.py",
-      code: `scores = [45, 82, 91, 38, 76]
+      code: `numbers = [1, 2, 3, 4]
+doubled = [n * 2 for n in numbers]
+evens = [n for n in numbers if n % 2 == 0]
 
-passed = [s for s in scores if s >= 50]
-curved = [s + 5 for s in passed]
-
-print("Passed:", passed)
-print("Curved (+5):", curved)`,
+print(doubled)  # [2, 4, 6, 8]
+print(evens)    # [2, 4]`,
     },
     notes: {
       duration: "4 min",
       goal: "Introduce list comprehensions with optional `if` filter.",
-      say: "Read a comprehension from the middle out: `for s in scores`, `if s >= 50`, collect `s`.",
+      say: "Compare doubling every number with selecting only the even numbers.",
       ask: "Write a comprehension that uppercases every name in `['dara', 'mina']`.",
       watchOut: "If a comprehension gets too complex, a normal `for` loop is cleaner!",
     },
@@ -1078,6 +1091,10 @@ print("Curved (+5):", curved)`,
     layout: "exercise",
     badge: "Chapter 06 · 6.9 · Exercise",
     title: "6.9 Practical Exercises: Café Order Summary",
+    practice: {
+      prompt: "Why use a set to count unique drinks and the original list to calculate the price?",
+      answer: "The set removes duplicate names. The list keeps every order item, so repeated drinks still count toward the total.",
+    },
     lead: "Combine a dictionary, a list, and a list comprehension to total a café order.",
     task: "Given `menu` and `order`, calculate `total` by looking up each ordered item's price in `menu`, create `unique_items` count using `set(order)`, and print the two lines shown.",
     expectedOutput: "Unique drinks: 2\nOrder total: $9.00",

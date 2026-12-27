@@ -215,8 +215,8 @@ if battery < 20 and not is_charging:
       label: "Way 2: Ternary Expression",
       explanation: "Write a short two-way decision on a single readable line with `A if cond else B`.",
       code: `number = 17
-kind = "EVEN" if number % 2 == 0 else "ODD"
-print(f"{number} is {kind}")`,
+kind = "EVEN" if number % 2 == 0 else "ODD"  # 17 % 2 == 1 -> "ODD"
+print(f"{number} is {kind}")                 # 17 is ODD`,
     },
   ],
   "ch04-4-nested-conditionals": [
@@ -226,11 +226,11 @@ print(f"{number} is {kind}")`,
       code: `is_logged_in = True
 role = "admin"
 
-if not is_logged_in:
+if not is_logged_in:                # guard check first
     print("Please sign in first.")
-elif role == "admin":
+elif role == "admin":               # runs when logged in & admin
     print("Welcome to Admin Dashboard")
-else:
+else:                               # runs when logged in & non-admin
     print("Welcome to Student Portal")`,
     },
   ],

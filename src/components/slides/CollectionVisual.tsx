@@ -18,7 +18,7 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
   if (visual.kind === "list") {
     const selected = visual.items[selectedIdx] || visual.items[0];
     return (
-      <Card className="gap-3 p-4">
+      <Card className="gap-4 border p-4 ring-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Brackets className="size-4 text-emerald-600 dark:text-emerald-400" />
@@ -28,13 +28,13 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
             </Badge>
           </div>
           {selected && (
-            <div className="rounded-md bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-700 dark:text-emerald-300">
+            <div className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
               {visual.varName}[{selected.pos}] == {visual.varName}[{selected.neg}] == {selected.value}
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 @min-[36rem]/lesson:grid-cols-4">
           {visual.items.map((item, idx) => {
             const active = selectedIdx === idx;
             return (
@@ -47,17 +47,17 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
                 className={cn(
                   "flex flex-col items-center rounded-xl border p-3 text-center transition-colors cursor-pointer",
                   active
-                    ? "border-emerald-500 bg-emerald-500/10 shadow-xs"
+                    ? "border-primary/40 bg-primary/5"
                     : "border-border bg-muted/30 hover:bg-muted/60"
                 )}
               >
-                <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                <span className="font-mono text-xs text-muted-foreground">
                   index {item.pos}
                 </span>
                 <span className="my-2 font-mono text-[15px] font-bold text-foreground">
                   {item.value}
                 </span>
-                <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                <span className="font-mono text-xs text-muted-foreground">
                   neg {item.neg}
                 </span>
               </motion.button>
@@ -72,7 +72,7 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
 
   const selectedPair = visual.pairs[selectedIdx] || visual.pairs[0];
   return (
-    <Card className="gap-3 p-4">
+    <Card className="gap-4 border p-4 ring-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Braces className="size-4 text-emerald-600 dark:text-emerald-400" />
@@ -82,13 +82,13 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
           </Badge>
         </div>
         {selectedPair && (
-          <div className="rounded-md bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-700 dark:text-emerald-300">
+          <div className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
             {visual.varName}[{selectedPair.key}] → {selectedPair.value}
           </div>
         )}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 @min-[34rem]/lesson:grid-cols-2">
         {visual.pairs.map((pair, idx) => {
           const active = selectedIdx === idx;
           return (
@@ -100,12 +100,12 @@ export function CollectionVisual({ visual }: CollectionVisualProps) {
               className={cn(
                 "flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer",
                 active
-                  ? "border-emerald-500 bg-emerald-500/10"
+                  ? "border-primary/40 bg-primary/5"
                   : "border-border bg-muted/30 hover:bg-muted/60"
               )}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-blue-700 dark:text-blue-300">
+                <span className="font-mono text-xs font-semibold">
                   {pair.key}
                 </span>
                 <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />

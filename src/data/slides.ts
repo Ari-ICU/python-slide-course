@@ -44,6 +44,7 @@ export interface ModuleInfo {
   number: string;
   title: string;
   color: string;
+  summary: string;
 }
 
 export interface TeacherNotes {
@@ -99,11 +100,10 @@ export interface SlideData {
   title: string;
   subtitle?: string;
   lead?: string;
+  practice?: { prompt: string; answer: string };
   realCase?: { title: string; text: string };
   caseKey?: string;
   nextSlideTitle?: string;
-  highlights?: Array<{ icon: "play" | "layers" | "check"; label: string; detail: string }>;
-  roadmap?: Array<{ num: string; moduleId?: string; title: string; desc: string }>;
   analogy?: { title: string; text: string };
   flowSteps?: Array<{ step: string; title: string; desc: string; tone: AccentTone }>;
   bullets?: Array<{ title: string; desc: string }>;
@@ -113,6 +113,8 @@ export interface SlideData {
   syntaxAnatomy?: { title?: string; parts: SyntaxPart[] };
   cards?: Array<{
     pill: string;
+    title?: string;
+    proseLanguage?: "km";
     accent: AccentTone;
     logo?: string;
     logoAlt?: string;
@@ -140,57 +142,26 @@ export interface SlideData {
 }
 
 export const MODULES: ModuleInfo[] = [
-  { id: "ch01", number: "01", title: "Introduction to Python", color: "#2563EB" },
-  { id: "ch02", number: "02", title: "Variables & Data Types", color: "#0284C7" },
-  { id: "ch03", number: "03", title: "Operators & Expressions", color: "#4F46E5" },
-  { id: "ch04", number: "04", title: "Conditional Statements", color: "#7C3AED" },
-  { id: "ch05", number: "05", title: "Loops & Iteration", color: "#D97706" },
-  { id: "ch06", number: "06", title: "Python Data Structures", color: "#059669" },
-  { id: "ch07", number: "07", title: "Functions", color: "#DC2626" },
-  { id: "ch08", number: "08", title: "Strings & Modules", color: "#0891B2" },
-  { id: "ch09", number: "09", title: "Files & Exceptions", color: "#EA580C" },
-  { id: "ch10", number: "10", title: "Object-Oriented Programming", color: "#0D9488" },
-  { id: "ch11", number: "11", title: "Python Libraries", color: "#6366F1" },
+  { id: "ch01", number: "01", title: "Introduction to Python", color: "#2563EB", summary: "Set up Python and VS Code, then run your first script." },
+  { id: "ch02", number: "02", title: "Variables & Data Types", color: "#0284C7", summary: "Store values, convert types, and read user input." },
+  { id: "ch03", number: "03", title: "Operators & Expressions", color: "#4F46E5", summary: "Calculate values and combine comparisons." },
+  { id: "ch04", number: "04", title: "Conditional Statements", color: "#7C3AED", summary: "Make decisions with if, elif, and else." },
+  { id: "ch05", number: "05", title: "Loops & Iteration", color: "#D97706", summary: "Repeat work with for, while, and range()." },
+  { id: "ch06", number: "06", title: "Python Data Structures", color: "#059669", summary: "Organize values with lists, tuples, sets, and dictionaries." },
+  { id: "ch07", number: "07", title: "Functions", color: "#DC2626", summary: "Write reusable functions and return results." },
+  { id: "ch08", number: "08", title: "Strings & Modules", color: "#0891B2", summary: "Format text, import modules, and install packages." },
+  { id: "ch09", number: "09", title: "Files & Exceptions", color: "#EA580C", summary: "Read text and CSV files and handle errors." },
+  { id: "ch10", number: "10", title: "Object-Oriented Programming", color: "#0D9488", summary: "Model related data and behavior with classes." },
+  { id: "ch11", number: "11", title: "Python Libraries", color: "#6366F1", summary: "Explore tools for dates, web requests, data analysis, and charts." },
 ];
 
 const WELCOME_SLIDE: SlideData = {
   id: "welcome",
   moduleId: "ch01",
   layout: "hero",
-  badge: "Complete Syllabus · 11 Chapters",
+  badge: "Beginner course",
   title: "Python Programming",
-  subtitle:
-    "A clean, structured interactive course covering everything from setup and fundamentals to OOP, file handling, and modern Python libraries.",
-  highlights: [
-    {
-      icon: "play",
-      label: "Live Interactive Runner",
-      detail: "Edit & run Python right inside every lesson or Scratchpad",
-    },
-    {
-      icon: "layers",
-      label: "11 Structured Chapters",
-      detail: "80 focused lessons mapped 1-to-1 from 1.1 through 11.6",
-    },
-    {
-      icon: "check",
-      label: "Step Tracer & Hands-on Labs",
-      detail: "Trace variables line-by-line and verify practical exercises",
-    },
-  ],
-  roadmap: [
-    { num: "01", moduleId: "ch01", title: "Introduction to Python", desc: "1.1–1.7 · Setup, VS Code, syntax & comments" },
-    { num: "02", moduleId: "ch02", title: "Variables & Data Types", desc: "2.1–2.7 · int, float, str, bool, casting & I/O" },
-    { num: "03", moduleId: "ch03", title: "Operators & Expressions", desc: "3.1–3.5 · Arithmetic, assignment, comparison & logic" },
-    { num: "04", moduleId: "ch04", title: "Conditional Statements", desc: "4.1–4.6 · if, if-else, elif & nested decisions" },
-    { num: "05", moduleId: "ch05", title: "Loops & Iteration", desc: "5.1–5.8 · for, while, range(), break, continue & nested" },
-    { num: "06", moduleId: "ch06", title: "Python Data Structures", desc: "6.1–6.9 · Lists, tuples, sets, dicts & comprehensions" },
-    { num: "07", moduleId: "ch07", title: "Functions", desc: "7.1–7.9 · def, return, defaults, scope, lambda & recursion" },
-    { num: "08", moduleId: "ch08", title: "Strings & Modules", desc: "8.1–8.7 · Slicing, methods, formatting, modules & pip" },
-    { num: "09", moduleId: "ch09", title: "Files & Exceptions", desc: "9.1–9.8 · Text/CSV files, try/except/else/finally & raise" },
-    { num: "10", moduleId: "ch10", title: "Object-Oriented Programming", desc: "10.1–10.8 · Classes, __init__, encapsulation, inheritance & polymorphism" },
-    { num: "11", moduleId: "ch11", title: "Python Libraries", desc: "11.1–11.6 · pip, math, random, datetime, requests, numpy, pandas & matplotlib" },
-  ],
+  subtitle: "Write your first Python program, then learn to work with data, build reusable functions, and handle files and errors.",
   notes: {
     duration: "2 min",
     goal: "Welcome students and walk through the 11-chapter course roadmap.",

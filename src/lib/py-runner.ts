@@ -345,6 +345,7 @@ export function pyRepr(v: PyValue, seen: Set<object> = new Set()): string {
 
 export function pyStr(v: PyValue): string {
   if (typeof v === "string") return v;
+  if (v instanceof PyException) return v.pyMessage;
   if (isPyTypeObj(v)) return `<class '${v.__pyTypeObj}'>`;
   if (v instanceof PyClass) return `<class '${v.name}'>`;
   return pyRepr(v);
@@ -1647,7 +1648,7 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
     }),
     sorted: mkBuiltin("sorted", ([iter], kwargs) => {
       const arr = toIterable(iter);
-      const rev = kwargs && pyTruthy(kwargs.reverse);
+      const rev = pyTruthy(kwargs?.reverse ?? false);
       arr.sort((a, b) => pyCompare(a, b));
       if (rev) arr.reverse();
       return arr;
@@ -2004,7 +2005,7 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
               let handled = false;
               for (const h of stmt.handlers) {
                 if (!h.excType || h.excType === "Exception" || h.excType === err.pyType) {
-                  if (h.excAlias) env.set(h.excAlias, `${err.pyType}: ${err.pyMessage}`);
+                  if (h.excAlias) env.set(h.excAlias, err);
                   execBlock(h.body, env);
                   handled = true;
                   break;
@@ -2195,7 +2196,7 @@ export function runPython(source: string, options: PyRunOptions = {}): PyRunResu
         }
         case "clear": target.length = 0; return null;
         case "sort": {
-          const rev = kwargs && pyTruthy(kwargs.reverse);
+          const rev = pyTruthy(kwargs?.reverse ?? false);
           target.sort((a, b) => pyCompare(a, b));
           if (rev) target.reverse();
           return null;

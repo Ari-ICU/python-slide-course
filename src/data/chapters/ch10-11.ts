@@ -94,23 +94,22 @@ export const CHAPTER_10_TO_11_SLIDES: SlideData[] = [
     codeBlock: {
       title: "10.1 · oop_preview.py",
       code: `class Student:
-    def __init__(self, name, score):
-        self.name = name
+    def __init__(self, score):
         self.score = score
 
     def passed(self):
         return self.score >= 50
 
-s1 = Student("Dara", 88)
-s2 = Student("Sokha", 42)
-print(s1.name, "passed?", s1.passed())
-print(s2.name, "passed?", s2.passed())`,
+a = Student(80)
+b = Student(40)
+print(a.passed())  # True
+print(b.passed())  # False`,
     },
     notes: {
       duration: "3 min",
       goal: "Build intuition for OOP before diving into syntax details.",
-      say: "Notice `s1` and `s2` share the same `Student` blueprint, yet hold completely independent names and scores.",
-      ask: "How is `s1.passed()` cleaner than passing separate lists of names and scores around?",
+      say: "Both objects use Student.passed(), but they store independent scores.",
+      ask: "What happens if we change only a.score to 40?",
       watchOut: "Reassure students that `self` will become second nature after 2 slides.",
     },
   },
@@ -145,23 +144,22 @@ print(s2.name, "passed?", s2.passed())`,
     codeBlock: {
       title: "10.2 · classes_objects.py",
       code: `class Car:
-    wheels = 4  # class attribute shared by all cars
+    wheels = 4
 
-    def __init__(self, brand, color):
-        self.brand = brand
+    def __init__(self, color):
         self.color = color
 
-car1 = Car("Toyota", "White")
-car2 = Car("Honda", "Blue")
+a = Car("red")
+b = Car("blue")
 
-print(car1.brand, car1.color, "| Wheels:", car1.wheels)
-print(car2.brand, car2.color, "| Is Car?", isinstance(car2, Car))`,
+print(a.color, a.wheels)  # red 4
+print(b.color, b.wheels)  # blue 4`,
     },
     notes: {
       duration: "3 min",
       goal: "Show class definition, instantiation, and class vs instance attributes.",
-      say: "All cars share `wheels = 4`, while each car stores its own `brand` and `color`.",
-      ask: "What does `isinstance(car1, Car)` return?",
+      say: "The cars share the wheels class attribute, but each has its own color.",
+      ask: "What does isinstance(a, Car) return?",
       watchOut: "Remind students to capitalize class names (`Car`, not `car`).",
     },
   },
@@ -192,26 +190,22 @@ print(car2.brand, car2.color, "| Is Car?", isinstance(car2, Car))`,
     codeBlock: {
       title: "10.3 · attributes_methods.py",
       code: `class Product:
-    def __init__(self, name, price):
-        self.name = name
+    def __init__(self, price):
         self.price = price
 
-    def apply_discount(self, percent):
-        self.price *= (1 - percent / 100)
+    def discount(self, amount):
+        self.price -= amount
 
-    def __str__(self):
-        return f"{self.name}: \${self.price:.2f}"
-
-item = Product("Keyboard", 50.0)
-print("Before:", item)
-item.apply_discount(20)
-print("After 20% off:", item)`,
+item = Product(10)
+print(item.price)  # 10
+item.discount(2)
+print(item.price)  # 8`,
     },
     notes: {
       duration: "4 min",
       goal: "Show how methods read and update `self` attributes and how `__str__` works.",
-      say: "When you call `item.apply_discount(20)`, Python automatically passes `item` as `self` and `20` as `percent`.",
-      ask: "Why must `__str__` use `return` instead of `print()`?",
+      say: "When you call item.discount(2), Python passes item as self and 2 as amount.",
+      ask: "What would item.price be if the discount amount were 3?",
       watchOut: "Forgetting `self` as the first parameter of a method causes a `TypeError`.",
     },
   },
@@ -274,7 +268,7 @@ print("c1:", c1.count, "| c2:", c2.count)`,
       {
         tag: "Validation",
         title: "Enforce Business Rules",
-        desc: "`deposit()` and `withdraw()` reject negative amounts or overdrafts in one safe place.",
+        desc: "`withdraw()` checks that the amount is positive and does not exceed the current balance.",
       },
       {
         tag: "Getter Method",
@@ -285,34 +279,27 @@ print("c1:", c1.count, "| c2:", c2.count)`,
     codeBlock: {
       title: "10.5 · encapsulation.py",
       code: `class BankAccount:
-    def __init__(self, owner, balance=0):
-        self.owner = owner
-        self._balance = balance  # internal attribute
-
-    def deposit(self, amount):
-        if amount > 0:
-            self._balance += amount
+    def __init__(self, balance):
+        self._balance = balance
 
     def withdraw(self, amount):
         if 0 < amount <= self._balance:
             self._balance -= amount
-            return True
-        return False
 
     def get_balance(self):
         return self._balance
 
-acc = BankAccount("Dara", 100)
-acc.deposit(50)
-ok = acc.withdraw(200)
-print("Withdraw $200 allowed?", ok)
-print("Safe balance:", acc.get_balance())`,
+account = BankAccount(10)
+account.withdraw(3)
+print(account.get_balance())  # 7
+account.withdraw(20)
+print(account.get_balance())  # 7`,
     },
     notes: {
       duration: "4 min",
       goal: "Explain why encapsulation prevents invalid states (like negative bank balances).",
-      say: "Because withdrawals must go through `withdraw()`, the account can never accidentally drop below zero.",
-      ask: "What happens if we try `acc.deposit(-50)`?",
+      say: "For a valid starting balance, using `withdraw()` prevents overdrafts. The leading underscore signals internal use, but Python still allows direct access.",
+      ask: "Why does the balance stay 7 when the program tries to withdraw 20?",
       watchOut: "Mention Python also has double-underscore name mangling (`__attr`) and `@property` as next steps.",
     },
   },
@@ -347,26 +334,22 @@ print("Safe balance:", acc.get_balance())`,
         self.name = name
 
     def greet(self):
-        return f"Hi, I am {self.name}."
+        return "Hi, " + self.name
 
-class Instructor(Person):
-    def __init__(self, name, subject):
+class Student(Person):
+    def __init__(self, name, course):
         super().__init__(name)
-        self.subject = subject
+        self.course = course
 
-    def greet(self):
-        return f"Hi, I am {self.name}, teaching {self.subject}."
-
-p = Person("Mina")
-t = Instructor("Ratha", "Python")
-print(p.greet())
-print(t.greet())`,
+student = Student("Dara", "Python")
+print(student.greet())  # inherited method
+print(student.course)`,
     },
     notes: {
       duration: "4 min",
       goal: "Teach `class Child(Parent):`, `super()`, and method overriding.",
-      say: "Notice `Instructor` reuses `Person.__init__` via `super()` and specializes `greet()`.",
-      ask: "Is `isinstance(t, Person)` True or False? (True — every Instructor is a Person!)",
+      say: "Student calls the parent initializer with super() and uses the greet method inherited from Person.",
+      ask: "What does isinstance(student, Person) return?",
       watchOut: "Don't pass `self` inside `super().__init__(name)` — Python handles it automatically.",
     },
   },
@@ -396,27 +379,21 @@ print(t.greet())`,
     ],
     codeBlock: {
       title: "10.7 · polymorphism.py",
-      code: `class Rectangle:
-    def __init__(self, w, h):
-        self.w = w
-        self.h = h
-    def area(self):
-        return self.w * self.h
+      code: `class Dog:
+    def speak(self):
+        return "Woof"
 
-class Circle:
-    def __init__(self, r):
-        self.r = r
-    def area(self):
-        return 3.14 * self.r * self.r
+class Cat:
+    def speak(self):
+        return "Meow"
 
-shapes = [Rectangle(4, 5), Circle(3)]
-for shape in shapes:
-    print(f"Area: {shape.area():.2f}")`,
+for animal in [Dog(), Cat()]:
+    print(animal.speak())`,
     },
     notes: {
       duration: "4 min",
       goal: "Demonstrate clean polymorphism with a single loop calling `.area()` on different classes.",
-      say: "Adding a `Triangle` class tomorrow requires zero changes to the `for shape in shapes:` loop!",
+      say: "The loop calls speak() in the same way for Dog and Cat, but each object chooses its own implementation.",
       ask: "What built-in Python function is polymorphic across strings, lists, and dicts? (`len()`!)",
       watchOut: "Highlight how polymorphism removes messy `if/elif` type checks.",
     },
@@ -427,6 +404,10 @@ for shape in shapes:
     layout: "exercise",
     badge: "Chapter 10 · 10.8 · Exercise",
     title: "10.8 Practical OOP Exercises: Build a Book Class",
+    practice: {
+      prompt: "If you create two Book objects, which object supplies `self.pages` when you call a method?",
+      answer: "Python passes the object you called the method on as `self`, so the method reads that book's page count.",
+    },
     lead: "Create a `Book` class with `__init__`, an `is_long()` method, and `__str__` formatting.",
     task: "Complete `Book` storing `self.title`, `self.author`, and `self.pages`. Make `is_long(self)` return `True` if `self.pages >= 300`, and `__str__(self)` return `f'{self.title} by {self.author} ({self.pages}p)'`.",
     expectedOutput: "Python 101 by Dara (220p)\nLong book? False\nClean Code by Mina (340p)\nLong book? True",
@@ -655,15 +636,9 @@ pip install -r requirements.txt`,
 import random
 import datetime
 
-radius = 5
-circle_area = math.pi * (radius ** 2)
-dice = [random.randint(1, 6) for _ in range(3)]
-today = datetime.date.today()
-
-print(f"Circle area (r=5): {circle_area:.2f}")
-print("5! =", math.factorial(5))
-print("3 dice rolls:", dice)
-print("Report date:", today.strftime("%d/%m/%Y"))`,
+print(math.sqrt(9))  # 3.0
+print(random.randint(1, 6))  # number from 1 to 6
+print(datetime.date.today())`,
     },
     notes: {
       duration: "4 min",
@@ -711,15 +686,12 @@ print("Curved:", curved)`,
     ],
     codeBlock: {
       title: "11.4 · api_and_array_logic.py",
-      code: `# Pure-Python preview of the exact same JSON & array stats!
-api_response = {"repo": "cpython", "stars": 64200, "language": "Python"}
-scores = [78, 85, 92, 88, 95]
+      code: `# Small local examples of JSON data and numeric data.
+data = {"name": "Dara", "score": 8}
+scores = [6, 8, 10]
 
-mean_score = sum(scores) / len(scores)
-curved = [s + 5 for s in scores]
-
-print(f"Repo: {api_response['repo']} ({api_response['stars']} stars)")
-print(f"Mean score: {mean_score:.1f} | Curved: {curved}")`,
+print(data["name"])               # Dara
+print(sum(scores) / len(scores))  # 8.0`,
     },
     notes: {
       duration: "4 min",
@@ -762,17 +734,12 @@ top.to_csv("top_students.csv", index=False)`,
     ],
     codeBlock: {
       title: "11.5 · dataframe_preview.py",
-      code: `# Live table filter & summary using our virtual students.csv!
-import csv
+      code: `# Preview the same filter you can write with pandas.
+scores = [6, 8, 10]
+selected = [score for score in scores if score >= 8]
 
-with open("students.csv", "r") as f:
-    rows = list(csv.reader(f))[1:]
-
-top_students = [(name, int(score)) for name, score, _ in rows if int(score) >= 85]
-avg = sum([int(score) for _, score, _ in rows]) / len(rows)
-
-print("Top students (>= 85):", top_students)
-print(f"Class average: {avg:.1f}")`,
+print(selected)  # [8, 10]
+print(sum(scores) / len(scores))  # 8.0`,
     },
     notes: {
       duration: "4 min",
@@ -788,10 +755,14 @@ print(f"Class average: {avg:.1f}")`,
     layout: "compare",
     badge: "Chapter 11 · 11.6",
     title: "11.6 Data Visualization with matplotlib",
+    practice: {
+      prompt: "Which chart would you use to compare five products? Which would show a trend over time?",
+      answer: "Use a bar chart to compare products and a line chart to show a trend over time.",
+    },
     lead: "`matplotlib.pyplot` turns numbers into clear line charts, bar charts, and scatter plots ready for reports and dashboards.",
     columns: [
       {
-        title: "Bar & Line Chart with pyplot",
+        title: "Bar Chart with pyplot",
         tone: "amber",
         rule: "pip install matplotlib",
         example: `import matplotlib.pyplot as plt
@@ -820,21 +791,19 @@ plt.hist(values)   # Distribution of scores`,
     ],
     codeBlock: {
       title: "11.6 · terminal_bar_chart.py",
-      code: `# Live bar chart preview right in the terminal!
-signups = [("Jan", 12), ("Feb", 16), ("Mar", 20), ("Apr", 24)]
+      code: `# Each # stands for one signup.
+months = ["Jan", "Feb", "Mar"]
+counts = [2, 4, 3]
 
-print("Monthly Python Course Signups")
-print("-" * 34)
-for month, count in signups:
-    bar = "#" * count
-    print(f"{month} | {bar} ({count})")`,
+for month, count in zip(months, counts):
+    print(month, "#" * count)`,
     },
     notes: {
       duration: "4 min",
       goal: "Wrap up the 11-chapter course by turning data into clear visual stories with `matplotlib`.",
       say: "Congratulations on completing all 11 chapters of Python Programming! You now have the full toolkit from syntax to OOP and data libraries.",
       ask: "Which chart type would you pick to compare sales across 5 products? (`plt.bar`!)",
-      watchOut: "Always call `plt.savefig()` *before* `plt.show()`, since `show()` clears the figure.",
+      watchOut: "Save the figure before a blocking `plt.show()` call. After the window closes, pyplot may no longer have the figure registered.",
     },
   },
 ];

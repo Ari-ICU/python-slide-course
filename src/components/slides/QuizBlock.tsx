@@ -138,7 +138,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
   return (
     <div className="flex flex-col gap-4">
       {/* Top Score & Question Stepper Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-muted/35 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <Badge
             variant="secondary"
@@ -243,7 +243,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
         >
           <Card
             className={cn(
-              "p-4 sm:p-6 transition-colors",
+              "min-w-0 border p-4 ring-0 transition-colors sm:p-5",
               isSolved
                 ? "border-emerald-500/45 bg-emerald-500/[0.02] shadow-xs"
                 : isRevealed
@@ -311,11 +311,11 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                 }
               />
             ) : (
-              <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+              <div className="grid gap-5 @min-[48rem]/lesson:grid-cols-12 @min-[48rem]/lesson:items-start">
               {/* Left Column: Step 1 Real-World Case -> Step 2 Python Code */}
-              <div className="space-y-3.5 lg:col-span-6">
+              <div className="space-y-3.5 min-w-0 @min-[48rem]/lesson:col-span-6">
                 {activeQuestion.realCase && (
-                  <div className="rounded-xl border border-sky-500/30 bg-sky-500/[0.06] px-4 py-3 dark:bg-sky-950/25">
+                  <div className="rounded-xl border bg-muted/50 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">
                         <BookOpen className="size-3.5 shrink-0" />
@@ -345,7 +345,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                   </div>
                 )}
 
-                <div className="overflow-hidden rounded-xl border border-border/80 bg-slate-50/95 shadow-2xs dark:bg-slate-950/85">
+                <div className="overflow-hidden rounded-xl border border-border/80 bg-muted/35">
                   <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/50 px-3.5 py-2">
                     <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       <span className="size-2 rounded-full bg-blue-500/80" />
@@ -451,7 +451,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
               </div>
 
               {/* Right Column: Prompt, Options, Feedback & Navigation */}
-              <div className="flex flex-col justify-between gap-4 lg:col-span-6">
+              <div className="flex flex-col justify-between gap-4 min-w-0 @min-[48rem]/lesson:col-span-6">
                 <div className="space-y-4">
                   {/* Question Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -525,7 +525,7 @@ export function QuizBlock({ quizId, questions }: QuizBlockProps) {
                           disabled={isDone || wasTriedWrong}
                           onClick={() => handleSelectOption(safeIdx, optIdx)}
                           className={cn(
-                            "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-[13px] sm:text-sm transition-all",
+                            "flex w-full min-w-0 items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm leading-relaxed transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                             buttonClass
                           )}
                         >

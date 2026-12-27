@@ -94,17 +94,17 @@ export const CHAPTER_07_TO_09_SLIDES: SlideData[] = [
     ],
     codeBlock: {
       title: "7.1 · why_functions.py",
-      code: `def apply_discount(price, percent):
-    return price * (1 - percent / 100)
+      code: `def add(a, b):
+    return a + b
 
-print("Shirt:", apply_discount(25, 10))
-print("Shoes:", apply_discount(80, 20))`,
+print(add(2, 3))  # 5
+print(add(4, 1))  # 5`,
     },
     notes: {
       duration: "3 min",
       goal: "Motivate why functions are essential for clean software.",
-      say: "One `apply_discount` function cleanly serves every product in a store.",
-      ask: "What if the store adds a 3rd item? How many lines do we need?",
+      say: "Call add twice with different arguments and point to the shared function body.",
+      ask: "How could you call add again to calculate 6 + 2?",
       watchOut: "Keep functions small and focused on one responsibility.",
     },
   },
@@ -138,21 +138,17 @@ print("Shoes:", apply_discount(80, 20))`,
     ],
     codeBlock: {
       title: "7.2 · def_and_call.py",
-      code: `def show_banner():
-    print("========================")
-    print("  PYTHON COURSE PORTAL  ")
-    print("========================")
+      code: `def greet():
+    print("Hello!")
 
-# Call the function twice
-show_banner()
-print("Welcome back, student!")
-show_banner()`,
+greet()
+greet()`,
     },
     notes: {
       duration: "3 min",
       goal: "Make `def` vs calling unmistakable.",
-      say: "Defining a function is like writing a recipe; calling `show_banner()` is actually cooking it.",
-      ask: "What prints if we comment out both `show_banner()` calls?",
+      say: "Defining greet stores the instructions. Each call runs them once.",
+      ask: "What prints if we remove both greet() calls?",
       watchOut: "Forgetting `()` when calling a function is a common slip.",
     },
   },
@@ -182,17 +178,17 @@ show_banner()`,
     ],
     codeBlock: {
       title: "7.3 · params_args.py",
-      code: `def introduce(name, course, level):
-    print(f"{name} is learning {course} ({level}).")
+      code: `def add(a, b):
+    return a + b
 
-introduce("Dara", "Python", "Beginner")
-introduce("Mina", "Data Science", "Intermediate")`,
+print(add(2, 3))  # 5
+print(add(4, 5))  # 9`,
     },
     notes: {
       duration: "3 min",
       goal: "Clarify parameter vs argument terminology and positional matching.",
-      say: "Notice how changing the arguments produces completely different output from the same 2-line function.",
-      ask: "What happens if we call `introduce('Dara', 'Python')` with only 2 arguments?",
+      say: "Trace how 2 and 3 become the values of a and b when we call add(2, 3).",
+      ask: "What happens if we call add(2) with only one argument?",
       watchOut: "Highlight `TypeError: missing 1 required positional argument`.",
     },
   },
@@ -229,17 +225,17 @@ print(total)  # None!`,
     ],
     codeBlock: {
       title: "7.4 · return_values.py",
-      code: `def min_and_max(numbers):
-    return min(numbers), max(numbers)  # returns a tuple
+      code: `def add(a, b):
+    return a + b
 
-low, high = min_and_max([14, 3, 29, 8])
-print(f"Lowest: {low}, Highest: {high}")`,
+total = add(2, 3)
+print(total * 2)  # 10`,
     },
     notes: {
       duration: "4 min",
       goal: "Eliminate the #1 beginner function mistake (`print` vs `return`) and show multi-value returns.",
-      say: "Functions can return multiple values as a tuple — and we unpack them cleanly on the left.",
-      ask: "Does any code *after* a `return` statement inside the same block run? (No!)",
+      say: "Store the returned result in total and then use it in a second calculation.",
+      ask: "What does total contain before the final print() call?",
       watchOut: "Check that students use `return` in exercises that compute values.",
     },
   },
@@ -269,18 +265,17 @@ print(f"Lowest: {low}, Highest: {high}")`,
     ],
     codeBlock: {
       title: "7.5 · default_keyword.py",
-      code: `def create_profile(name, role="Student", country="Cambodia"):
-    return f"{name} | {role} | {country}"
+      code: `def greet(name, greeting="Hello"):
+    return greeting + ", " + name
 
-print(create_profile("Dara"))
-print(create_profile("Mina", "Mentor"))
-print(create_profile(name="Sokha", country="Japan"))`,
+print(greet("Dara"))
+print(greet("Dara", greeting="Hi"))`,
     },
     notes: {
       duration: "4 min",
       goal: "Teach optional default parameters and named keyword calls.",
-      say: "Keyword arguments let you skip optional middle parameters cleanly, like `country='Japan'`.",
-      ask: "Can you put a default parameter *before* a required parameter?",
+      say: "Compare the default greeting with the greeting passed by keyword.",
+      ask: "Which argument changes the greeting without changing the name?",
       watchOut: "Mention that mutable defaults like `items=[]` should be avoided (use `None`).",
     },
   },
@@ -366,21 +361,18 @@ print("Outside function:", message)`,
     ],
     codeBlock: {
       title: "7.7 · lambda_demo.py",
-      code: `square = lambda x: x * x
-print("Square of 6:", square(6))
+      code: `add = lambda a, b: a + b
+print(add(2, 3))  # 5
 
-nums = [1, 2, 3, 4, 5, 6]
-doubled = list(map(lambda n: n * 2, nums))
-evens = list(filter(lambda n: n % 2 == 0, nums))
-
-print("Doubled:", doubled)
-print("Evens:", evens)`,
+numbers = [1, 2, 3]
+doubled = list(map(lambda n: n * 2, numbers))
+print(doubled)  # [2, 4, 6]`,
     },
     notes: {
       duration: "4 min",
       goal: "Introduce `lambda` and demonstrate it with `map()` and `filter()`.",
       say: "Lambdas automatically return their expression — never write the `return` keyword inside a lambda.",
-      ask: "How would you write `evens` as a list comprehension instead?",
+      ask: "How could you double the same list using a list comprehension?",
       watchOut: "Compare `lambda` + `map/filter` with list comprehensions.",
     },
   },
@@ -412,8 +404,7 @@ print("Evens:", evens)`,
         return 1
     return n * factorial(n - 1)
 
-result = factorial(4)
-print("4! =", result)`,
+print(factorial(3))  # 3 * 2 * 1 = 6`,
     },
     notes: {
       duration: "4 min",
@@ -429,6 +420,10 @@ print("4! =", result)`,
     layout: "exercise",
     badge: "Chapter 07 · 7.9 · Exercise",
     title: "7.9 Practical Exercises: Temperature & Discount Helper",
+    practice: {
+      prompt: "What does `c_to_f(0)` return? Where would you display the result?",
+      answer: "It returns `32.0`. Call `print()` where you use the function if you want to display the result.",
+    },
     lead: "Write two clean functions with `return` and default parameters.",
     task: "Complete `c_to_f(celsius)` returning `celsius * 9 / 5 + 32`, and `final_price(amount, discount=10)` returning `amount * (1 - discount / 100)`. Print the two expected lines.",
     expectedOutput: "25C = 77.0F\nFinal price: $45.00",
@@ -545,13 +540,13 @@ print(f"Final price: \${final_price(50):.2f}")`,
     ],
     codeBlock: {
       title: "8.1 · string_slicing.py",
-      code: `course = "Python Programming"
+      code: `word = "Python"
 
-print("First char:", course[0])
-print("Last char:", course[-1])
-print("First word:", course[:6])
-print("Second word:", course[7:])
-print("Reversed:", course[::-1])`,
+print(word[0])    # P
+print(word[-1])   # n
+print(word[:2])   # Py
+print(word[2:])   # thon
+print(word[::-1]) # nohtyP`,
     },
     notes: {
       duration: "3 min",
@@ -600,19 +595,19 @@ print("Reversed:", course[::-1])`,
     ],
     codeBlock: {
       title: "8.2 · string_methods.py",
-      code: `raw = "  dara, mina, sokha  "
-cleaned = raw.strip().title()
-names = [n.strip() for n in cleaned.split(",")]
+      code: `text = "  red,blue  "
+clean = text.strip()
+colors = clean.split(",")
 
-print("Cleaned:", cleaned)
-print("List:", names)
-print("Joined:", " | ".join(names))`,
+print(clean)                 # red,blue
+print(colors)                # ['red', 'blue']
+print(" and ".join(colors))  # red and blue`,
     },
     notes: {
       duration: "4 min",
       goal: "Demonstrate chaining `.strip()`, `.title()`, `.split()`, and `.join()`.",
-      say: "Cleaning messy text like `'  dara, mina, sokha  '` is a daily real-world Python task.",
-      ask: "What happens if you call `raw.strip()` without assigning it to a variable?",
+      say: "Follow the same text through strip(), split(), and join().",
+      ask: "What happens if you call text.strip() without saving the result?",
       watchOut: "Remind students strings are immutable — `.strip()` does not modify `raw` in place.",
     },
   },
@@ -646,19 +641,15 @@ print(tpl.format("Mina", 94.56))
     ],
     codeBlock: {
       title: "8.3 · formatting.py",
-      code: `name = "Latte"
-qty = 3
-unit = 3.25
-total = qty * unit
+      code: `name = "Tea"
+price = 2.5
 
-print(f"{'Item':<10} {'Qty':>4} {'Total':>8}")
-print("-" * 24)
-print(f"{name:<10} {qty:>4} \${total:>7.2f}")`,
+print(f"{name}: \${price:.2f}")  # Tea: $2.50`,
     },
     notes: {
       duration: "3 min",
       goal: "Teach f-string format specifiers (`:.2f`, `<10`, `>4`).",
-      say: "`:.2f` formats 2 decimal places; `<10` left-aligns in 10 spaces; `>4` right-aligns in 4 spaces.",
+      say: "Change the price to an integer and confirm that :.2f still prints two decimal places.",
       ask: "How would you format `0.856` as a percentage? (`f'{0.856:.1%}'`!)",
       watchOut: "Always put the `f` right before the opening quote.",
     },
@@ -786,21 +777,18 @@ print("Total:", pricing.format_usd(total))`,
     ],
     codeBlock: {
       title: "8.6 · module_pattern.py",
-      code: `# Simulating clean separation of helper functions & main logic
-def add_tax(amount, rate=0.10):
-    return amount * (1 + rate)
+      code: `# In helpers.py, save this function.
+def add(a, b):
+    return a + b
 
-def format_usd(amount):
-    return f"\${amount:.2f}"
-
-total = add_tax(40.0)
-print("Total with 10% tax:", format_usd(total))`,
+# In main.py, use: from helpers import add
+print(add(2, 3))  # 5`,
     },
     notes: {
       duration: "4 min",
       goal: "Show how multi-file Python projects work in VS Code.",
-      say: "In VS Code, create `pricing.py` and `main.py` in the same folder — then `import pricing` works immediately!",
-      ask: "What happens if `pricing.py` is in a subfolder called `utils/`? (`from utils import pricing`)",
+      say: "In VS Code, put add in helpers.py and import it from main.py in the same folder.",
+      ask: "Which line imports add into main.py?",
       watchOut: "Mention `if __name__ == '__main__':` as a pro tip for runnable modules.",
     },
   },
@@ -810,28 +798,32 @@ print("Total with 10% tax:", format_usd(total))`,
     layout: "type-cards",
     badge: "Chapter 08 · 8.7",
     title: "8.7 Installing Packages with pip",
+    practice: {
+      prompt: "Why run `python -m pip` after activating the project's virtual environment?",
+      answer: "It uses pip through the Python interpreter for that environment, so the project can import the packages you install there.",
+    },
     lead: "`pip` installs community packages from PyPI (Python Package Index) right from your terminal.",
     cards: [
       {
         pill: "Install Package",
         accent: "blue",
-        example: "pip install requests",
-        desc: "Downloads and installs the latest version of a package and its dependencies.",
-        tip: "On macOS/Linux you may use `pip3 install ...`.",
+        example: "python -m pip install requests",
+        desc: "Installs a compatible version of the package and its dependencies into the active environment.",
+        tip: "Activate the project’s virtual environment first so `python` refers to that environment.",
       },
       {
         pill: "Check Installed",
         accent: "emerald",
-        example: "pip list",
+        example: "python -m pip list",
         desc: "Displays every installed package and its version number.",
         tip: "Great for verifying a package is ready before importing.",
       },
       {
         pill: "Save Requirements",
         accent: "amber",
-        example: "pip freeze > requirements.txt\npip install -r requirements.txt",
+        example: "python -m pip freeze > requirements.txt\npython -m pip install -r requirements.txt",
         desc: "Records exact versions so teammates can recreate your environment.",
-        tip: "Always commit `requirements.txt` to Git.",
+        tip: "Share the requirements file with the project when this is how your team tracks dependencies.",
       },
       {
         pill: "Virtual Env (venv)",
@@ -939,10 +931,10 @@ f.close()`,
     ],
     codeBlock: {
       title: "9.1 · open_close.py",
-      code: `with open("notes.txt", "r") as f:
-    text = f.read()
+      code: `with open("notes.txt", "r") as file:
+    text = file.read()
 
-print("Read successfully! Length:", len(text), "chars")`,
+print(text)`,
     },
     notes: {
       duration: "3 min",
@@ -978,12 +970,11 @@ print("Read successfully! Length:", len(text), "chars")`,
     ],
     codeBlock: {
       title: "9.2 · read_files.py",
-      code: `with open("notes.txt", "r") as f:
-    lines = f.readlines()
+      code: `with open("notes.txt", "r") as file:
+    lines = file.readlines()
 
-print("Total lines:", len(lines))
-for idx, line in enumerate(lines, 1):
-    print(f"Line {idx}: {line.strip()}")`,
+print(len(lines))
+print(lines[0].strip())`,
     },
     notes: {
       duration: "3 min",
@@ -1019,23 +1010,19 @@ for idx, line in enumerate(lines, 1):
     ],
     codeBlock: {
       title: "9.3 · write_append.py",
-      code: `# 1. Write a brand-new file
-with open("todo.txt", "w") as f:
-    f.write("1. Review Python notes\\n")
-    f.write("2. Finish exercises\\n")
+      code: `with open("todo.txt", "w") as file:
+    file.write("Read\\n")
 
-# 2. Append another line
-with open("todo.txt", "a") as f:
-    f.write("3. Build a mini project\\n")
+with open("todo.txt", "a") as file:
+    file.write("Practice\\n")
 
-# 3. Verify by reading back
-with open("todo.txt", "r") as f:
-    print(f.read())`,
+with open("todo.txt", "r") as file:
+    print(file.read())`,
     },
     notes: {
       duration: "4 min",
       goal: "Contrast `'w'` vs `'a'` and demonstrate writing then reading back.",
-      say: "Try changing `'a'` on line 7 to `'w'` and watch lines 1 and 2 disappear!",
+      say: "Change the second open mode from a to w and see which line disappears.",
       ask: "What happens if we forget `\\n` in `f.write(...)`?",
       watchOut: "Students often expect `f.write()` to behave like `print()` and add newlines.",
     },
@@ -1066,20 +1053,16 @@ with open("todo.txt", "r") as f:
     ],
     codeBlock: {
       title: "9.4 · text_analyzer.py",
-      code: `with open("notes.txt", "r") as f:
-    text = f.read()
+      code: `with open("notes.txt", "r") as file:
+    text = file.read()
 
-lines = [l for l in text.strip().split("\\n") if l]
-words = text.split()
-
-print("Lines:", len(lines))
-print("Words:", len(words))
-print("Mentions 'Python':", "python" in text.lower())`,
+print("Lines:", len(text.strip().split("\\n")))
+print("Words:", len(text.split()))`,
     },
     notes: {
       duration: "3 min",
       goal: "Show a realistic mini text-processing pipeline.",
-      say: "In just 7 lines, we built a working word and line counter.",
+      say: "Count lines and words from the same text using different separators.",
       ask: "How could you count how many times `'python'` appears? (`text.lower().count('python')`)",
       watchOut: "Normalize case with `.lower()` before searching text.",
     },
@@ -1112,25 +1095,17 @@ print("Mentions 'Python':", "python" in text.lower())`,
       title: "9.5 · read_csv.py",
       code: `import csv
 
-with open("students.csv", "r") as f:
-    rows = list(csv.reader(f))
+with open("students.csv", "r") as file:
+    rows = list(csv.reader(file))
 
-header = rows[0]
-data = rows[1:]
-print("Columns:", header)
-
-total_score = 0
-for name, score, grade in data:
-    total_score += int(score)
-    print(f"{name}: {score} ({grade})")
-
-print(f"Average score: {total_score / len(data):.1f}")`,
+print(rows[0])  # column names
+print(rows[1])  # first student`,
     },
     notes: {
       duration: "4 min",
       goal: "Parse a real CSV table with Python's `csv` module and compute an average.",
-      say: "Notice we separate `header = rows[0]` from `data = rows[1:]`, then unpack each row cleanly.",
-      ask: "Why did we write `int(score)` on line 12?",
+      say: "Compare the header at rows[0] with the first record at rows[1].",
+      ask: "How would you turn the score in rows[1][1] into an integer?",
       watchOut: "All values read by `csv.reader` start as strings!",
     },
   },
@@ -1205,28 +1180,23 @@ print(f"Average score: {total_score / len(data):.1f}")`,
     ],
     codeBlock: {
       title: "9.7 · try_except_full.py",
-      code: `def safe_divide(a_text, b_text):
+      code: `def divide(a, b):
     try:
-        a = float(a_text)
-        b = float(b_text)
         result = a / b
-    except ValueError:
-        print("Error: Please enter valid numbers.")
     except ZeroDivisionError:
-        print("Error: Cannot divide by zero.")
+        print("Cannot divide by zero")
     else:
-        print(f"Result: {result:.2f}")
+        print(result)
     finally:
-        print("--- Operation finished ---")
+        print("Done")
 
-safe_divide("10", "4")
-safe_divide("10", "0")
-safe_divide("ten", "2")`,
+divide(6, 2)
+divide(6, 0)`,
     },
     notes: {
       duration: "4 min",
       goal: "Demonstrate all 4 blocks (`try`, `except`, `else`, `finally`) in one clear example.",
-      say: "Watch how `--- Operation finished ---` prints in all 3 cases, while `else` only runs for `10 / 4`.",
+      say: "Compare 6 / 2 with 6 / 0. Done prints in both cases, while the result prints only when division succeeds.",
       ask: "Why should you avoid a bare `except:` that hides every error?",
       watchOut: "Catching specific exception types prevents hiding real bugs.",
     },
@@ -1237,6 +1207,10 @@ safe_divide("ten", "2")`,
     layout: "split-code",
     badge: "Chapter 09 · 9.8",
     title: "9.8 Raising Exceptions",
+    practice: {
+      prompt: "Try `withdraw(100, 100)` and `withdraw(100, 0)`. Which call succeeds?",
+      answer: "The first returns 0. The second raises `ValueError` because the amount must be positive.",
+    },
     lead: "Use `raise` to trigger your own meaningful exception when invalid data violates your program's rules.",
     points: [
       {

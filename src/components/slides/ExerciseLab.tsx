@@ -36,21 +36,21 @@ export function ExerciseLab({
   const [loadedVersion, setLoadedVersion] = useState(0);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid gap-4 @min-[48rem]/lesson:grid-cols-12">
       {/* Left: Task Prompt, Expected Output, Hint & Solution */}
-      <div className="flex flex-col gap-3 lg:col-span-5">
-        <Card className="gap-3 p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+      <div className="flex flex-col gap-3 min-w-0 @min-[48rem]/lesson:col-span-5">
+        <Card className="gap-4 border-t bg-transparent px-0 pt-4 ring-0">
+          <div className="flex items-center gap-2 text-sm font-semibold">
             <Target className="size-4" />
-            Your Mission
+            Practice task
           </div>
           <p className="text-[14.5px] leading-relaxed text-foreground/90">
             <RichText text={task} />
           </p>
 
           <div className="space-y-1.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-              Target Output
+            <div className="text-xs font-semibold text-muted-foreground">
+              Expected output
             </div>
             <pre className="overflow-x-auto rounded-lg border bg-slate-950 px-3.5 py-2.5 font-mono text-[13px] leading-5 text-emerald-300">
               {expectedOutput}
@@ -62,6 +62,7 @@ export function ExerciseLab({
               type="button"
               variant="outline"
               size="sm"
+              aria-expanded={showHint}
               onClick={() => setShowHint((h) => !h)}
             >
               <Lightbulb className="text-amber-500" />
@@ -71,6 +72,7 @@ export function ExerciseLab({
               type="button"
               variant="outline"
               size="sm"
+              aria-expanded={showSolution}
               onClick={() => setShowSolution((s) => !s)}
             >
               {showSolution ? <EyeOff /> : <Eye />}
@@ -86,7 +88,7 @@ export function ExerciseLab({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
             >
-              <Card className="gap-1.5 border-amber-500/40 bg-amber-500/10 p-3.5 text-[13.5px] leading-relaxed text-amber-950 dark:text-amber-100">
+              <Card className="gap-1.5 border-t bg-transparent px-0 pt-3 text-sm leading-relaxed ring-0">
                 <div className="flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">
                   <Lightbulb className="size-3.5" /> Hint
                 </div>
@@ -105,7 +107,7 @@ export function ExerciseLab({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
             >
-              <Card className="gap-2.5 border-emerald-500/40 bg-emerald-500/5 p-3.5">
+              <Card className="gap-2.5 border-t bg-transparent px-0 pt-3 ring-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="size-3.5" />
@@ -133,10 +135,10 @@ export function ExerciseLab({
       </div>
 
       {/* Right: Interactive Code Editor */}
-      <div className="lg:col-span-7">
+      <div className="min-w-0 @min-[48rem]/lesson:col-span-7">
         <CodePlayground
           key={`lab-${loadedVersion}`}
-          title="Practice Lab Editor"
+          title="exercise.py"
           initialCode={loadedVersion > 0 ? solutionCode : starterCode}
         />
       </div>

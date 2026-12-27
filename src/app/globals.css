@@ -168,3 +168,9 @@
     page-break-inside: avoid;
   }
 }
+
+[lang="km"] {
+  font-family: "Kantumruy Pro", "Noto Sans Khmer", "Khmer Sangam MN", "Leelawadee UI", sans-serif;
+  letter-spacing: normal;
+  line-height: 1.65;
+}

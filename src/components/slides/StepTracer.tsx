@@ -54,10 +54,10 @@ export function StepTracer({ title, code }: StepTracerProps) {
   const varEntries = Object.entries(currentStep.vars);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid gap-4 @min-[48rem]/lesson:grid-cols-12">
       {/* Left: Code with Active Execution Highlight */}
-      <Card className="gap-0 overflow-hidden py-0 lg:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-4 py-2.5">
+      <Card className="gap-0 overflow-hidden border py-0 ring-0 min-w-0 @min-[48rem]/lesson:col-span-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-foreground">{title}</span>
             <Badge variant="secondary" className="font-mono text-[11px]">
@@ -120,7 +120,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
           </div>
         </div>
 
-        <div className="bg-slate-50/95 py-3 font-mono text-[13.5px] sm:text-[14.5px] leading-7 dark:bg-slate-950/80">
+        <div className="overflow-x-auto bg-muted/30 py-3 font-mono text-[13.5px] sm:text-[14.5px] leading-7 dark:bg-slate-950/80">
           {lines.map((line, i) => {
             const lineNum = i + 1;
             const isActive = currentStep.line === lineNum;
@@ -128,16 +128,16 @@ export function StepTracer({ title, code }: StepTracerProps) {
               <div
                 key={lineNum}
                 className={cn(
-                  "relative flex items-center px-3 transition-colors duration-150",
+                  "relative flex w-max min-w-full items-center px-3 transition-colors duration-150",
                   isActive
-                    ? "bg-amber-500/15 dark:bg-amber-400/15"
+                    ? "bg-primary/10"
                     : "hover:bg-muted/30"
                 )}
               >
                 {isActive && (
                   <motion.div
                     layoutId={`tracer-bar-${title}`}
-                    className="absolute inset-y-0 left-0 w-1 bg-amber-500"
+                    className="absolute inset-y-0 left-0 w-0.5 bg-primary"
                     transition={{ type: "spring", stiffness: 500, damping: 35 }}
                   />
                 )}
@@ -161,7 +161,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
         </div>
 
         {currentStep.note && (
-          <div className="border-t bg-amber-50/70 px-4 py-2.5 text-[13px] font-medium text-amber-950 dark:bg-amber-950/35 dark:text-amber-200">
+          <div className="border-t bg-card px-4 py-2.5 text-sm text-muted-foreground">
             <span className="mr-1.5 font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
               Line {currentStep.line}:
             </span>
@@ -171,8 +171,8 @@ export function StepTracer({ title, code }: StepTracerProps) {
       </Card>
 
       {/* Right: Live Memory Boxes & Output */}
-      <div className="flex flex-col gap-3 lg:col-span-5">
-        <Card className="flex-1 gap-3 p-4">
+      <div className="flex flex-col gap-3 min-w-0 @min-[48rem]/lesson:col-span-5">
+        <Card className="flex-1 gap-3 border p-4 ring-0">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <Box className="size-3.5 text-blue-500" />
@@ -188,7 +188,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
               No variables stored yet.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5">
               <AnimatePresence>
                 {varEntries.map(([name, val]) => {
                   const changed = prevVars[name] !== val;
@@ -202,7 +202,7 @@ export function StepTracer({ title, code }: StepTracerProps) {
                       className={cn(
                         "rounded-lg border p-2.5 transition-colors",
                         changed
-                          ? "border-amber-400 bg-amber-50/70 shadow-xs dark:border-amber-500/60 dark:bg-amber-950/30"
+                          ? "border-primary/30 bg-primary/5"
                           : "border-border bg-muted/30"
                       )}
                     >

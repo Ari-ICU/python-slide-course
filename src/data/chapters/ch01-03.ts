@@ -8,7 +8,7 @@ export const CHAPTER_01_TO_03_SLIDES: SlideData[] = [
     layout: "module-intro",
     badge: "Chapter 01 · Overview",
     title: "1. Introduction to Python",
-    lead: "Discover what Python is, why it is one of the world's most popular languages, how to set up Python and VS Code, and how to write your first program.",
+    lead: "Set up Python and VS Code, run a Python file, and use print(), comments, and indentation in your first program.",
     moduleIntro: {
       goal: "Install Python and Visual Studio Code, understand how the Python interpreter executes code, and write your first clean Python program with comments.",
       whyItMatters: "A smooth environment setup and clear grasp of Python's readable syntax let you focus on solving problems from day one.",
@@ -23,7 +23,7 @@ export const CHAPTER_01_TO_03_SLIDES: SlideData[] = [
         {
           term: "Interpreter",
           badge: "Engine",
-          meaning: "The program that reads and executes your `.py` file line by line from top to bottom.",
+          meaning: "The program that checks and runs Python code, whether you enter it interactively or save it in a `.py` file.",
           exampleHint: "python3 main.py",
           tone: "emerald",
         },
@@ -66,23 +66,27 @@ export const CHAPTER_01_TO_03_SLIDES: SlideData[] = [
     layout: "concept-flow",
     badge: "Chapter 01 · 1.1",
     title: "1.1 What is Python?",
-    lead: "Python is a high-level, general-purpose, interpreted programming language designed to emphasize code readability and simplicity.",
+    practice: {
+      prompt: "Change the name to your own, then run the example. Which part of the output changes?",
+      answer: "Only the name in the second line changes. The first line still prints the same greeting.",
+    },
+    lead: "Python is a programming language you can use to automate tasks, analyze data, and build applications. Run the greeting below to see how a short Python program displays text.",
     analogy: {
       title: "Plain-English Instructions",
-      text: "Instead of cryptic symbols and boilerplate, Python reads almost like writing a clear recipe in English.",
+      text: "A Python program gives the computer precise instructions, much like a recipe gives a cook steps to follow.",
     },
     bullets: [
       {
         title: "Readable & Concise",
-        desc: "Uses clean indentation instead of curly braces `{ }`, so you write fewer lines to do more work.",
+        desc: "Indentation shows which statements belong together in a block.",
       },
       {
         title: "Cross-Platform",
-        desc: "Runs smoothly on Windows, macOS, and Linux without rewriting your code.",
+        desc: "Python is available on Windows, macOS, and Linux. Simple scripts can run on each system.",
       },
       {
         title: "Batteries Included",
-        desc: "Comes with a rich standard library plus hundreds of thousands of community packages.",
+        desc: "The standard library includes tools for common tasks such as working with dates and files.",
       },
     ],
     flowSteps: [
@@ -107,19 +111,17 @@ export const CHAPTER_01_TO_03_SLIDES: SlideData[] = [
     ],
     codeBlock: {
       title: "1.1 · python_preview.py",
-      code: `# Python reads almost like plain English
-name = "Dara"
-languages = ["Python", "SQL", "HTML"]
+      code: `name = "Dara"
 
-print("Welcome,", name)
-print("Skills to learn:", len(languages))`,
+print("Hello, Python!")
+print("Welcome,", name)`,
     },
     notes: {
       duration: "3 min",
       goal: "Explain the core traits of Python: readable, interpreted, versatile.",
       say: "Run this preview right away so students see how approachable real Python code looks.",
       ask: "Even without knowing Python yet, can you guess what the two `print` lines will output?",
-      watchOut: "Don't dive into lists or `len()` details yet — just highlight readability.",
+      watchOut: "Explain that the quotes mark text and `name` refers to the text saved on the first line.",
     },
   },
   {
@@ -128,28 +130,32 @@ print("Skills to learn:", len(languages))`,
     layout: "type-cards",
     badge: "Chapter 01 · 1.2",
     title: "1.2 History and Applications of Python",
-    lead: "Created by Guido van Rossum in 1991 (named after Monty Python), Python evolved into the backbone of modern software, AI, and data science.",
+    practice: {
+      prompt: "You rename the same kind of files each week. Which application fits this task?",
+      answer: "Automation. A script can apply the same naming rule to each file.",
+    },
+    lead: "Guido van Rossum first released Python in 1991 and named it after Monty Python. This course uses Python 3. Here are three kinds of projects you can build with it.",
     cards: [
       {
         pill: "Web Development",
         accent: "blue",
         example: "Django · FastAPI · Flask",
-        desc: "Powering APIs and backends for Instagram, Spotify, and Dropbox.",
-        tip: "Fast to prototype and scale to millions of users.",
+        desc: "Build the part of a web app that handles requests and works with data.",
+        tip: "Example: look up class schedules when a student opens a course page.",
       },
       {
         pill: "Data & AI",
         accent: "purple",
         example: "pandas · NumPy · PyTorch",
-        desc: "The #1 language for machine learning, analytics, and data visualization.",
-        tip: "Used by researchers, analysts, and AI labs worldwide.",
+        desc: "Clean tables, calculate summaries, and train machine learning models.",
+        tip: "Example: read a CSV and calculate average scores by class.",
       },
       {
         pill: "Automation",
         accent: "emerald",
         example: "Scripts · Files · Bots",
         desc: "Automate spreadsheets, rename 1,000 files, scrape web data, or send reports.",
-        tip: "Turn repetitive 2-hour tasks into a 2-second script.",
+        tip: "Example: rename a folder of reports using the same date format.",
       },
       {
         pill: "Timeline",
@@ -173,13 +179,17 @@ print("Skills to learn:", len(languages))`,
     layout: "install-guide",
     badge: "Chapter 01 · 1.3",
     title: "1.3 Installing Python",
+    practice: {
+      prompt: "Run the verification command for your operating system. What confirms that Python 3 is available?",
+      answer: "The version output starts with `Python 3.`.",
+    },
     lead: "Pick your operating system below, follow the 3 quick steps, and verify Python 3 in your terminal.",
     notes: {
       duration: "4 min",
       goal: "Ensure every student has Python 3 installed and verified.",
-      say: "On Windows, make sure to check 'Add python.exe to PATH'. On macOS, use `python3 --version`.",
+      say: "Open a fresh Command Prompt on Windows or Terminal on macOS. Run the version check shown for your system.",
       ask: "What version number appeared when you ran the verification command?",
-      watchOut: "Forgetting PATH on Windows is the #1 installation hiccup.",
+      watchOut: "On Windows, distinguish the current Python install manager from the older executable installer and its PATH option.",
     },
   },
   {
@@ -188,6 +198,10 @@ print("Skills to learn:", len(languages))`,
     layout: "ide-tour",
     badge: "Chapter 01 · 1.4",
     title: "1.4 Setting Up Visual Studio Code",
+    practice: {
+      prompt: "Run a saved Python file in VS Code. Where do you look for the output?",
+      answer: "The terminal shows the output when you run the file with the Python extension.",
+    },
     lead: "Install VS Code, add Microsoft's official Python extension, and explore the 4 essential areas of the workspace.",
     notes: {
       duration: "4 min",
@@ -203,10 +217,14 @@ print("Skills to learn:", len(languages))`,
     layout: "concept-flow",
     badge: "Chapter 01 · 1.5",
     title: "1.5 Python Interpreter and Running Python Programs",
-    lead: "When you run a `.py` file, the Python interpreter reads your instructions line by line from top to bottom and executes each one.",
+    practice: {
+      prompt: "Predict the output order if you swap the first and third `print()` calls, then run it.",
+      answer: "The messages appear in this order: Step 3, Step 2, Step 1.",
+    },
+    lead: "Use the interactive prompt to test short snippets, or save a `.py` file to run again. In a simple script, statements run in the order you write them.",
     analogy: {
       title: "Live Translator",
-      text: "Think of the interpreter as a live translator reading your script one sentence at a time and immediately telling the computer what to do.",
+      text: "Use the interactive prompt to try an instruction. Save a script when you want to repeat a set of instructions.",
     },
     bullets: [
       {
@@ -219,7 +237,7 @@ print("Skills to learn:", len(languages))`,
       },
       {
         title: "Top-to-Bottom Execution",
-        desc: "Line 1 runs before Line 2. If an error occurs on Line 3, execution stops right there.",
+        desc: "In this example, the three calls run in order. A syntax error can prevent an entire file from starting. An unhandled runtime error stops it when the error occurs.",
       },
     ],
     flowSteps: [
@@ -232,7 +250,7 @@ print("Skills to learn:", len(languages))`,
       {
         step: "02",
         title: "Interpreter Reads",
-        desc: "Checks syntax and executes line by line.",
+        desc: "Checks the file's syntax and runs its statements.",
         tone: "amber",
       },
       {
@@ -262,6 +280,10 @@ print("Step 3: Finished!")`,
     layout: "split-code",
     badge: "Chapter 01 · 1.6",
     title: "1.6 Writing the First Python Program",
+    practice: {
+      prompt: "Add `print(\"Score:\", 12)` on a new line. Predict the spacing before you run it.",
+      answer: "Python prints `Score: 12`. By default, `print()` places one space between its arguments.",
+    },
     lead: "Use the built-in `print()` function to display text, numbers, or multiple values on screen.",
     syntaxAnatomy: {
       title: "Anatomy of a print() Call",
@@ -292,8 +314,7 @@ print("Step 3: Finished!")`,
     codeBlock: {
       title: "1.6 · hello_world.py",
       code: `print("Hello, World!")
-print("Welcome to Python Programming")
-print("Year:", 2026, "| Status: Ready")`,
+print("Score:", 12)`,
     },
     notes: {
       duration: "4 min",
@@ -309,39 +330,42 @@ print("Year:", 2026, "| Status: Ready")`,
     layout: "split-code",
     badge: "Chapter 01 · 1.7",
     title: "1.7 Python Syntax and Comments",
+    practice: {
+      prompt: "Change `if True:` to `if False:`. Which lines still print?",
+      answer: "Neither line prints. Both `print()` calls are indented inside the same block.",
+    },
     lead: "Python relies on clean indentation to define code blocks, is case-sensitive, and uses `#` for comments.",
     points: [
       {
         tag: "Indentation",
         title: "4 Spaces Matter",
-        desc: "Indentation (4 spaces) defines blocks inside `if`, loops, and functions — not `{ }`.",
+        desc: "Indentation defines which lines belong to an `if` block, loop, or function. Use four spaces per level.",
       },
       {
         tag: "Case-Sensitive",
         title: "`name` ≠ `Name`",
-        desc: "Keywords like `print`, `if`, and `for` must be lowercase.",
+        desc: "Python treats `name` and `Name` as different names. Write the built-in function as `print()` and keywords as `if` and `for`.",
       },
       {
         tag: "Comments (#)",
         title: "Document Your Why",
-        desc: "Anything after `#` on a line is ignored by Python. Use comments to explain intent.",
+        desc: "A `#` outside a string starts a comment that lasts to the end of the line. Use comments to explain why a step is needed.",
       },
     ],
     codeBlock: {
       title: "1.7 · syntax_and_comments.py",
-      code: `# Single-line comment: greet the student
-student_name = "Mina"  # Inline comment
+      code: `# Greet a student.
+name = "Mina"
 
-# Indented block (4 spaces)
 if True:
-    print("Hello,", student_name)
-    print("Indentation keeps Python clean!")`,
+    print("Hello,", name)
+    print("Welcome to Python!")`,
     },
     notes: {
       duration: "4 min",
       goal: "Teach indentation rules, case-sensitivity, and clean commenting habits.",
       say: "Comments explain *why* code exists; indentation tells Python *which* lines belong together.",
-      ask: "Why doesn't `# Single-line comment` appear in the output?",
+      ask: "Why does the comment beginning with # stay out of the output?",
       watchOut: "Warn against mixing tabs and spaces; VS Code inserts 4 spaces automatically.",
     },
   },
@@ -411,6 +435,10 @@ if True:
     layout: "step-tracer",
     badge: "Chapter 02 · 2.1",
     title: "2.1 Variables and Naming Rules",
+    practice: {
+      prompt: "Trace the example. What is `score` immediately before and after `score = score + bonus`?",
+      answer: "It changes from `80` to `85`. Python evaluates the right side before assigning the result.",
+    },
     lead: "Use `=` to assign a value to a variable name. Follow `snake_case` naming rules so your code is valid and readable.",
     rules: [
       {
@@ -448,6 +476,10 @@ print(student_name, "scored", score)`,
     layout: "split-code",
     badge: "Chapter 02 · 2.2",
     title: "2.2 Numeric Data Types (int, float)",
+    practice: {
+      prompt: "Predict the value and type of `10 / 2`. Check your prediction using `print(type(10 / 2))`.",
+      answer: "The value is `5.0`, a `float`. The `/` operator returns a float when dividing integers.",
+    },
     lead: "Python uses `int` for whole numbers and `float` for decimal numbers. Both support standard math operations.",
     points: [
       {
@@ -468,13 +500,12 @@ print(student_name, "scored", score)`,
     ],
     codeBlock: {
       title: "2.2 · numeric_types.py",
-      code: `quantity = 3          # int
-unit_price = 4.50     # float
-total = quantity * unit_price
+      code: `a = 3      # int
+b = 2.5    # float
+total = a + b
 
-print("Quantity:", quantity, type(quantity))
-print("Unit price:", unit_price, type(unit_price))
-print("Total:", total, type(total))`,
+print(total)        # 5.5
+print(type(total))  # float`,
     },
     notes: {
       duration: "4 min",
@@ -490,6 +521,10 @@ print("Total:", total, type(total))`,
     layout: "split-code",
     badge: "Chapter 02 · 2.3",
     title: "2.3 String Data Type",
+    practice: {
+      prompt: "Predict the result of `\"Py\" + \"thon\"`. Where would you put a space if you wanted one?",
+      answer: "It produces `Python`. To get `Py thon`, include a space inside one of the strings.",
+    },
     lead: "A `str` (string) stores text inside single, double, or triple quotes. Strings can be joined with `+` and repeated with `*`.",
     points: [
       {
@@ -510,18 +545,17 @@ print("Total:", total, type(total))`,
     ],
     codeBlock: {
       title: "2.3 · strings_intro.py",
-      code: `first_name = "Dara"
-last_name = "Chan"
-full_name = first_name + " " + last_name
+      code: `a = "Py"
+b = "thon"
+word = a + b
 
-print("Full name:", full_name)
-print("Length:", len(full_name))
-print("-" * 20)`,
+print(word)       # Python
+print(len(word))  # 6`,
     },
     notes: {
       duration: "4 min",
       goal: "Introduce string literals, concatenation, repetition, and `len()`.",
-      say: "Notice how `\"-\" * 20` repeats the dash 20 times — handy for formatting terminal output.",
+      say: "Predict what a + b prints when a is \"Py\" and b is \"thon\".",
       ask: "Why is `\"25\"` different from `25`?",
       watchOut: "Adding a string and an int directly (`\"Age: \" + 20`) raises a `TypeError`.",
     },
@@ -532,6 +566,10 @@ print("-" * 20)`,
     layout: "type-cards",
     badge: "Chapter 02 · 2.4",
     title: "2.4 Boolean Data Type",
+    practice: {
+      prompt: "Predict the result of `bool(0)` and `bool(\"0\")`.",
+      answer: "`bool(0)` is `False`. The string `\"0\"` is non-empty, so `bool(\"0\")` is `True`.",
+    },
     lead: "A `bool` has only two possible values: `True` or `False` (always capitalized). Booleans drive every decision in Python.",
     cards: [
       {
@@ -567,11 +605,11 @@ print("-" * 20)`,
       title: "2.4 · booleans.py",
       code: `is_student = True
 has_discount = False
-passed = 85 >= 50
+passed = 80 >= 50
 
-print("is_student:", is_student, type(is_student))
-print("has_discount:", has_discount)
-print("passed:", passed)`,
+print(is_student)  # True
+print(has_discount)  # False
+print(passed)  # True`,
     },
     notes: {
       duration: "3 min",
@@ -587,6 +625,10 @@ print("passed:", passed)`,
     layout: "split-code",
     badge: "Chapter 02 · 2.5",
     title: "2.5 Type Checking",
+    practice: {
+      prompt: "Compare `type(42)` with `type(\"42\")`. Why are the results different?",
+      answer: "`42` is an `int`. The quotes make `\"42\"` a `str`.",
+    },
     lead: "Use `type(value)` to inspect the exact type of any variable, and `isinstance(value, cls)` to verify a type in code.",
     points: [
       {
@@ -607,13 +649,12 @@ print("passed:", passed)`,
     ],
     codeBlock: {
       title: "2.5 · type_checking.py",
-      code: `values = [42, 3.14, "Python", True]
+      code: `a = 42
+b = "42"
 
-for v in values:
-    print(v, "→", type(v))
-
-print("Is 42 an int?", isinstance(42, int))
-print("Is '42' an int?", isinstance("42", int))`,
+print(type(a))  # int
+print(type(b))  # str
+print(isinstance(b, int))  # False`,
     },
     notes: {
       duration: "3 min",
@@ -629,6 +670,10 @@ print("Is '42' an int?", isinstance("42", int))`,
     layout: "compare",
     badge: "Chapter 02 · 2.6",
     title: "2.6 Type Conversion",
+    practice: {
+      prompt: "Predict `int(-3.9)` and `int(\"3.9\")`. Which one raises an error?",
+      answer: "`int(-3.9)` returns `-3` by truncating toward zero. `int(\"3.9\")` raises `ValueError` because the text is not an integer literal.",
+    },
     lead: "Convert explicitly between types with `int()`, `float()`, `str()`, and `bool()` when reading input or formatting output.",
     columns: [
       {
@@ -660,14 +705,11 @@ print(round(3.9)) # 4`,
     ],
     codeBlock: {
       title: "2.6 · type_conversion.py",
-      code: `raw_price = "12.50"
-qty_text = "4"
+      code: `a = "2"
+b = "3"
 
-price = float(raw_price)
-qty = int(qty_text)
-total = price * qty
-
-print("Total: $" + str(total))`,
+print(a + b)            # 23
+print(int(a) + int(b))  # 5`,
     },
     notes: {
       duration: "4 min",
@@ -683,6 +725,10 @@ print("Total: $" + str(total))`,
     layout: "split-code",
     badge: "Chapter 02 · 2.7",
     title: "2.7 User Input and Output",
+    practice: {
+      prompt: "Run the example with `Dara, 21` as the preset inputs. What age appears in the greeting?",
+      answer: "The greeting says Dara will be `22`. The program converts the input text to an integer before adding one.",
+    },
     lead: "Combine `input()` to collect user data, type conversion to parse numbers, and f-strings (`f\"...\"`) for crisp formatted output.",
     points: [
       {
@@ -782,6 +828,10 @@ print(f"Hello {name}! Next year you will be {next_year}.")`,
     layout: "type-cards",
     badge: "Chapter 03 · 3.1",
     title: "3.1 Arithmetic Operators",
+    practice: {
+      prompt: "Use `//` and `%` to split 17 items into groups of 5. How many full groups and leftover items are there?",
+      answer: "`17 // 5` gives 3 full groups. `17 % 5` gives 2 leftover items.",
+    },
     lead: "Python supports 7 arithmetic operators. Remember operator precedence (PEMDAS): parentheses `()` first, then `**`, then `* / // %`, then `+ -`.",
     cards: [
       {
@@ -815,17 +865,21 @@ print(f"Hello {name}! Next year you will be {next_year}.")`,
     ],
     codeBlock: {
       title: "3.1 · arithmetic.py",
-      code: `total_minutes = 135
-hours = total_minutes // 60
-remaining = total_minutes % 60
+      code: `a = 7
+b = 2
 
-print(f"{total_minutes} mins = {hours}h {remaining}m")
-print("2 to the power of 8 =", 2 ** 8)`,
+print("a + b =", a + b)    # 9
+print("a - b =", a - b)    # 5
+print("a * b =", a * b)    # 14
+print("a / b =", a / b)    # 3.5
+print("a // b =", a // b)  # 3
+print("a % b =", a % b)    # 1
+print("a ** b =", a ** b)  # 49`,
     },
     notes: {
       duration: "4 min",
       goal: "Clarify `/`, `//`, `%`, and `**` with a practical time-conversion example.",
-      say: "Converting 135 minutes into hours and minutes is the cleanest way to remember `//` and `%`.",
+      say: "Use the same two numbers to compare operators. Show that 7 / 2 is 3.5, 7 // 2 is 3, and 7 % 2 is 1.",
       ask: "What are `20 // 6` and `20 % 6`?",
       watchOut: "Students from math classes often try `2 ^ 3` instead of `2 ** 3`.",
     },
@@ -836,6 +890,10 @@ print("2 to the power of 8 =", 2 ** 8)`,
     layout: "split-code",
     badge: "Chapter 03 · 3.2",
     title: "3.2 Assignment Operators",
+    practice: {
+      prompt: "If `total = 60`, what value does `total *= 0.9` assign?",
+      answer: "It assigns `54.0`. Python multiplies the original total by 0.9.",
+    },
     lead: "Augmented assignment operators (`+=`, `-=`, `*=`, `/=`) update a variable in place with less typing.",
     points: [
       {
@@ -856,12 +914,14 @@ print("2 to the power of 8 =", 2 ** 8)`,
     ],
     codeBlock: {
       title: "3.2 · assignment_ops.py",
-      code: `wallet = 100
-wallet += 40    # deposit 40 -> 140
-wallet -= 25    # spend 25   -> 115
-wallet *= 2     # double     -> 230
+      code: `a = 5
+b = 2
 
-print("Final wallet balance:", wallet)`,
+a += b  # same as a = a + b
+print(a)  # 7
+
+a *= b  # same as a = a * b
+print(a)  # 14`,
     },
     notes: {
       duration: "3 min",
@@ -877,48 +937,64 @@ print("Final wallet balance:", wallet)`,
     layout: "type-cards",
     badge: "Chapter 03 · 3.3",
     title: "3.3 Comparison Operators",
+    practice: {
+      prompt: "Can a subtotal of exactly 50 pass the check `subtotal >= 50`?",
+      answer: "Yes. `>=` includes the boundary value 50.",
+    },
     lead: "Comparison operators compare two values and return either `True` or `False`.",
     cards: [
       {
         pill: "==  !=",
+        title: "Equality",
+        proseLanguage: "km",
         accent: "blue",
         example: "5 == 5  # True\n5 != 3  # True",
-        desc: "Checks equality (`==`) or inequality (`!=`).",
-        tip: "Double `==` compares; single `=` assigns.",
+        desc: "ប្រើ `==` សម្រាប់ equality និង `!=` សម្រាប់ inequality។",
+        tip: "`==` ជា comparison ចំណែក `=` ជា assignment។",
       },
       {
         pill: ">  <",
+        title: "Strict comparisons",
+        proseLanguage: "km",
         accent: "emerald",
         example: "10 > 7  # True\n10 < 7  # False",
-        desc: "Strictly greater than or strictly less than.",
-        tip: "Also compares strings alphabetically.",
+        desc: "`>` ពិនិត្យថាតម្លៃធំជាង និង `<` ពិនិត្យថាតម្លៃតូចជាង។",
+        tip: "`score > 50` ផ្តល់ `False` បើ `score` ស្មើ 50។",
       },
       {
         pill: ">=  <=",
+        title: "Inclusive comparisons",
+        proseLanguage: "km",
         accent: "amber",
         example: "50 >= 50  # True\n49 >= 50  # False",
-        desc: "Greater-than-or-equal and less-than-or-equal.",
-        tip: "Essential for inclusive boundaries like passing grades.",
+        desc: "`>=` និង `<=` រាប់បញ្ចូលតម្លៃនៅ boundary។",
+        tip: "`score >= 50` អនុញ្ញាតឱ្យពិន្ទុ 50 ជាប់។",
       },
       {
-        pill: "Chained",
+        pill: "<= … <=",
+        title: "Range checks",
+        proseLanguage: "km",
         accent: "purple",
         example: "0 <= score <= 100",
-        desc: "Python lets you chain comparisons naturally like math notation!",
-        tip: "Cleaner than `score >= 0 and score <= 100`.",
+        desc: "Chained comparison ពិនិត្យទាំង lower bound និង upper bound។",
+        tip: "Range នេះរាប់បញ្ចូលទាំង 0 និង 100។",
       },
     ],
     codeBlock: {
       title: "3.3 · comparisons.py",
-      code: `score = 78
-print("Passed (>= 50):", score >= 50)
-print("Perfect (== 100):", score == 100)
-print("Valid range (0..100):", 0 <= score <= 100)`,
+      code: `a = 5
+b = 3
+
+print("a == b:", a == b)  # False
+print("a != b:", a != b)  # True
+print("a > b:", a > b)    # True
+print("a <= b:", a <= b)  # False
+print("1 <= a <= 5:", 1 <= a <= 5)  # True`,
     },
     notes: {
       duration: "3 min",
       goal: "Practice all 6 comparison operators plus chained comparisons.",
-      say: "Notice Python's clean chained comparison `0 <= score <= 100`.",
+      say: "Compare a > b with a <= b, then show that 1 <= a <= 5 includes both endpoints.",
       ask: "Is `\"5\" == 5` True or False? (False — different types!)",
       watchOut: "Watch out for writing `=>` instead of `>=`.",
     },
@@ -929,6 +1005,10 @@ print("Valid range (0..100):", 0 <= score <= 100)`,
     layout: "compare",
     badge: "Chapter 03 · 3.4",
     title: "3.4 Logical Operators",
+    practice: {
+      prompt: "A shopper spends $60 and is not a member. What does `subtotal >= 50 and is_member` return?",
+      answer: "It returns `False`. Both conditions must be true for `and` to return `True` here.",
+    },
     lead: "Combine multiple boolean conditions using `and`, `or`, and `not`.",
     columns: [
       {
@@ -960,17 +1040,17 @@ print(not is_closed)  # True`,
     ],
     codeBlock: {
       title: "3.4 · logical_ops.py",
-      code: `age = 19
-has_ticket = True
-is_banned = False
+      code: `a = True
+b = False
 
-can_enter = (age >= 18) and has_ticket and (not is_banned)
-print("Can enter event:", can_enter)`,
+print("a and b:", a and b)  # False
+print("a or b:", a or b)    # True
+print("not a:", not a)     # False`,
     },
     notes: {
       duration: "4 min",
       goal: "Build intuition for `and`, `or`, and `not`.",
-      say: "Flip `has_ticket` or `is_banned` in the live editor to see `can_enter` change immediately.",
+      say: "Flip b from False to True and compare the results of and and or.",
       ask: "What does `True or False and False` evaluate to? (`and` runs before `or` — use parentheses!)",
       watchOut: "Encourage parentheses around compound conditions for clarity.",
     },
@@ -981,8 +1061,12 @@ print("Can enter event:", can_enter)`,
     layout: "exercise",
     badge: "Chapter 03 · 3.5 · Exercise",
     title: "3.5 Practical Exercises: Receipt & Discount Calculator",
+    practice: {
+      prompt: "After passing the exercise, run your receipt with `qty = 2`. What should the total and shipping flag be?",
+      answer: "The subtotal is $30, the final total is $27.00, and the free-shipping flag is `False`.",
+    },
     lead: "Apply arithmetic, assignment, comparison, and logical operators to calculate a store receipt.",
-    task: "Compute `subtotal` (`price * qty`), apply a `10%` discount using `*= 0.9`, check if `is_free_shipping` is `True` (`subtotal >= 50` and `is_member`), and print the exact two lines shown.",
+    task: "Calculate the subtotal as `price * qty`. Use that subtotal to check whether a member qualifies for free shipping at $50 or more. Copy the subtotal into `total`, apply a 10% discount with `*= 0.9`, and match the two output lines.",
     expectedOutput: "Final total: $54.00\nFree shipping: True",
     starterCode: `price = 15
 qty = 4

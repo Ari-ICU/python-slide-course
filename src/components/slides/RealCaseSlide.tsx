@@ -90,17 +90,17 @@ function SceneFrame({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden border py-0 ring-0">
       <LiveHeader tag={tag} compact={compact} onReset={onReset} />
-      <div className="grid gap-4 p-3.5 sm:p-4 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-3 lg:col-span-7">
+      <div className="grid gap-4 p-3.5 sm:p-4 @min-[48rem]/lesson:grid-cols-12 @min-[48rem]/lesson:items-start">
+        <div className="space-y-3 min-w-0 @min-[48rem]/lesson:col-span-7">
           {children}
           <div className="flex flex-wrap items-center gap-2.5">{controls}</div>
         </div>
 
-        <div className="space-y-2.5 lg:col-span-5">
+        <div className="space-y-2.5 min-w-0 @min-[48rem]/lesson:col-span-5">
           {details}
-          <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] px-3.5 py-2.5">
+          <div className="border-t pt-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
               How It Works
             </div>
@@ -112,7 +112,7 @@ function SceneFrame({
             <div className="text-[11px] font-sans font-bold uppercase tracking-wider text-slate-400">
               Live Code
             </div>
-            <div className="mt-1 whitespace-pre-wrap leading-5">{previewCode}</div>
+            <div className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] leading-5">{previewCode}</div>
           </div>
         </div>
       </div>
@@ -2313,7 +2313,7 @@ export function RealCaseSlide({
   return (
     <div className="flex flex-col gap-3.5">
       {compact && (title || description) && (
-        <div className="rounded-xl border border-sky-500/30 bg-sky-500/[0.06] px-4 py-2.5 dark:bg-sky-950/25">
+        <div className="border-b pb-3">
           {title && (
             <div className="flex items-center gap-2 text-[15px] font-bold text-foreground">
               <Sparkles className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
@@ -2328,7 +2328,7 @@ export function RealCaseSlide({
         </div>
       )}
 
-      <div key={caseKey}>{renderSceneForKey(caseKey, compact)}</div>
+      <div key={caseKey} className="min-w-0">{renderSceneForKey(caseKey, compact)}</div>
 
       {onNextSlide && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">

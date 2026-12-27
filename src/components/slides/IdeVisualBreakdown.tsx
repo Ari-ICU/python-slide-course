@@ -89,8 +89,8 @@ export function IdeVisualBreakdown() {
   return (
     <div className="flex flex-col gap-4">
       {/* Notepad vs IDE Quick Comparison */}
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <Card className="flex-row items-start gap-3 border-border/80 bg-muted/40 p-3.5">
+      <div className="grid gap-4 @min-[34rem]/lesson:grid-cols-2">
+        <Card className="flex-row items-start gap-3 border-t bg-card px-0 py-4 ring-0">
           <XCircle className="mt-0.5 size-4 shrink-0 text-rose-500" />
           <div className="text-[13px] leading-relaxed">
             <span className="font-bold text-foreground">
@@ -101,7 +101,7 @@ export function IdeVisualBreakdown() {
             </span>
           </div>
         </Card>
-        <Card className="flex-row items-start gap-3 border-emerald-500/35 bg-emerald-500/10 p-3.5">
+        <Card className="flex-row items-start gap-3 border-t bg-card px-0 py-4 ring-0">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div className="text-[13px] leading-relaxed">
             <span className="font-bold text-foreground">
@@ -115,9 +115,9 @@ export function IdeVisualBreakdown() {
       </div>
 
       {/* Left Explanations + Right Interactive Visual IDE Window */}
-      <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
+      <div className="grid gap-4 @min-[48rem]/lesson:grid-cols-12 @min-[48rem]/lesson:items-stretch">
         {/* Left: Clickable 4 Parts */}
-        <div className="flex flex-col justify-between gap-2 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-2 min-w-0 @min-[48rem]/lesson:col-span-5">
           {IDE_ZONES.map((zone) => {
             const selected = zone.id === activeZone;
             return (
@@ -159,8 +159,8 @@ export function IdeVisualBreakdown() {
         </div>
 
         {/* Right: Annotated Mini IDE Window */}
-        <div className="flex flex-col justify-between gap-2.5 lg:col-span-7">
-          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100 shadow-md">
+        <div className="flex flex-col justify-between gap-2.5 min-w-0 @min-[48rem]/lesson:col-span-7">
+          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100">
             {/* Top IDE Bar + Zone 4 (Run & Debugger) */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-2">
               <div className="flex items-center gap-2">
@@ -195,13 +195,13 @@ export function IdeVisualBreakdown() {
             </div>
 
             {/* Middle Split: Explorer (Zone 1) + Code Editor (Zone 2) */}
-            <div className="grid flex-1 sm:grid-cols-12">
+            <div className="grid flex-1 @min-[36rem]/lesson:grid-cols-12">
               {/* Zone 1: Files Explorer */}
               <button
                 type="button"
                 onClick={() => setActiveZone("files")}
                 className={cn(
-                  "sm:col-span-4 flex flex-col gap-2 border-b sm:border-b-0 sm:border-r border-slate-800 bg-slate-900/50 p-3 text-left transition-all cursor-pointer hover:bg-slate-900",
+                  "@min-[36rem]/lesson:col-span-4 flex flex-col gap-2 border-b sm:border-b-0 sm:border-r border-slate-800 bg-slate-900/50 p-3 text-left transition-all cursor-pointer hover:bg-slate-900",
                   activeZone === "files" &&
                     "ring-2 ring-inset ring-blue-500 bg-blue-500/12"
                 )}
@@ -233,7 +233,7 @@ export function IdeVisualBreakdown() {
                 type="button"
                 onClick={() => setActiveZone("editor")}
                 className={cn(
-                  "sm:col-span-8 flex flex-col bg-slate-950 text-left transition-all cursor-pointer",
+                  "@min-[36rem]/lesson:col-span-8 flex flex-col bg-slate-950 text-left transition-all cursor-pointer",
                   activeZone === "editor" &&
                     "ring-2 ring-inset ring-violet-500 bg-violet-500/[0.06]"
                 )}

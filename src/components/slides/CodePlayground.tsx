@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   Check,
+  Code2,
   Copy,
   Keyboard,
   Lightbulb,
@@ -12,8 +13,8 @@ import {
   RotateCcw,
   Terminal,
 } from "lucide-react";
+import { RichText } from "@/components/slides/RichText";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { CodeExampleTab } from "@/data/multi-way-examples";
 import { highlightPythonLine } from "@/lib/py-highlight";
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 interface CodePlaygroundProps {
   title: string;
   initialCode: string;
+  guide?: string;
   presetInputs?: string[];
   alternativeExamples?: CodeExampleTab[];
   autoRun?: boolean;
@@ -35,6 +37,7 @@ interface CodePlaygroundProps {
 export function CodePlayground({
   title,
   initialCode,
+  guide,
   presetInputs,
   alternativeExamples,
   autoRun = false,
@@ -47,8 +50,8 @@ export function CodePlayground({
     alternativeExamples && alternativeExamples.length > 0
       ? [
           {
-            label: "Way 1: Primary",
-            explanation: "Standard lesson example — run it, edit values, then compare with the other ways.",
+            label: "Basic example",
+            explanation: "",
             code: initialCode,
             presetInputs,
           },
@@ -152,32 +155,24 @@ export function CodePlayground({
   return (
     <Card
       className={cn(
-        "gap-0 overflow-hidden border border-border/80 bg-card py-0 shadow-sm",
+        "min-w-0 gap-0 overflow-hidden border bg-card py-0 ring-0",
         className
       )}
     >
       {/* Top Window Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-3.5 py-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-rose-400/80" />
-            <span className="size-2.5 rounded-full bg-amber-400/80" />
-            <span className="size-2.5 rounded-full bg-emerald-400/80" />
-          </div>
-          <span className="truncate text-[13px] font-semibold text-foreground/90">
-            {title}
-          </span>
-          <Badge variant="secondary" className="hidden sm:inline-flex text-[10px] font-mono">
-            editable .py
-          </Badge>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-card px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Code2 aria-hidden="true" className="size-4 shrink-0 text-primary" />
+          <span className="min-w-0 break-words font-mono text-xs font-semibold">{title}</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             variant="ghost"
             size="xs"
             onClick={handleCopy}
+            aria-label={copied ? "Code copied" : "Copy code"}
             title="Copy code"
           >
             {copied ? (
@@ -192,6 +187,7 @@ export function CodePlayground({
             variant="ghost"
             size="xs"
             onClick={handleReset}
+            aria-label="Reset code"
             title="Reset code to original"
           >
             <RotateCcw />
@@ -201,10 +197,9 @@ export function CodePlayground({
             type="button"
             size="xs"
             onClick={handleRun}
-            className="bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
           >
             <Play className="fill-current" />
-            Run Code
+            Run code
           </Button>
         </div>
       </div>
@@ -212,38 +207,44 @@ export function CodePlayground({
       {/* Multi-Way Example Switcher Tabs */}
       {allWays.length > 1 && (
         <div className="border-b bg-muted/30">
-          <div className="flex flex-wrap items-center gap-1.5 px-3.5 py-1.5">
+          <div role="group" aria-label="Code examples" className="flex flex-wrap items-center gap-2 px-4 py-2.5">
             {allWays.map((way, idx) => {
               const isSelected = idx === activeWayIdx;
               return (
                 <button
                   key={way.label}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelectWay(idx)}
                   className={cn(
-                    "rounded-md border px-2.5 py-1 text-[11.5px] font-semibold transition-all cursor-pointer",
+                    "rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-ring",
                     isSelected
-                      ? "border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-blue-500 dark:bg-blue-500"
-                      : "border-border/75 bg-background/80 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      ? "border-primary/25 bg-primary/10 text-primary"
+                      : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  {way.label}
+                  {way.label.replace(/^Way \d+:\s*/, "")}
                 </button>
               );
             })}
           </div>
-          {activeWay?.explanation && (
-            <div className="flex items-start gap-1.5 border-t border-border/50 bg-blue-500/[0.05] px-3.5 py-1.5 text-[12px] text-foreground/80">
-              <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-              <span>{activeWay.explanation}</span>
-            </div>
-          )}
         </div>
       )}
 
+      {activeWayIdx === 0 && guide ? (
+        <p lang="km" className="border-b px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+          <RichText text={guide} />
+        </p>
+      ) : activeWay?.explanation ? (
+        <div className="flex items-start gap-1.5 border-b px-4 py-3 text-sm text-muted-foreground">
+          <Lightbulb aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+          <span>{activeWay.explanation}</span>
+        </div>
+      ) : null}
+
       {/* Optional Sample Inputs Bar for input() examples */}
       {hasInputCall && (
-        <div className="flex flex-wrap items-center gap-2 border-b bg-sky-50/70 px-3.5 py-1.5 text-xs dark:bg-sky-950/30">
+        <div className="flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2 text-xs">
           <span className="inline-flex items-center gap-1 font-medium text-sky-700 dark:text-sky-300">
             <Keyboard className="size-3.5" />
             Test input() values:
@@ -262,7 +263,7 @@ export function CodePlayground({
       {/* Synchronized Highlighted + Editable Code Area */}
       <div
         className={cn(
-          "relative flex bg-slate-50/90 transition-colors focus-within:bg-background dark:bg-slate-950/75 dark:focus-within:bg-slate-950/90",
+          "relative flex bg-muted/30 transition-colors focus-within:bg-background dark:bg-slate-950/75 dark:focus-within:bg-slate-950/90",
           editorHeightClass
         )}
       >
@@ -278,7 +279,7 @@ export function CodePlayground({
         </div>
 
         {/* Highlighted <pre> + Transparent <textarea> */}
-        <div className="relative flex-1 overflow-hidden">
+        <div className="relative min-w-0 flex-1 overflow-hidden">
           <pre
             ref={preRef}
             aria-hidden="true"
@@ -310,48 +311,52 @@ export function CodePlayground({
       </div>
 
       {/* Animated Terminal Output */}
-      <AnimatePresence initial={false}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-slate-950 px-4 py-2 text-xs text-slate-300">
+        <span className="inline-flex items-center gap-2 font-semibold">
+          <Terminal className="size-3.5 text-emerald-400" aria-hidden="true" />
+          Output
+        </span>
+        {!result && <span className="text-slate-400">Run code to see results</span>}
         {result && (
-          <motion.div
-            key="output"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="border-t bg-slate-950 text-slate-100"
-          >
-            <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-1.5 text-[11px] font-medium text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <Terminal className="size-3.5 text-emerald-400" />
-                Console Output
-              </span>
-              <span className={result.ok ? "text-emerald-400" : "text-rose-400"}>
-                {result.ok ? "Exited cleanly" : "Error detected"}
-              </span>
-            </div>
-
-            <div
-              className={cn(
-                "overflow-auto px-4 py-2.5 font-mono text-[13px] sm:text-[13.5px] leading-5",
-                outputMaxHeightClass
-              )}
-            >
-              {result.output ? (
-                <pre className="whitespace-pre-wrap text-emerald-300">{result.output}</pre>
-              ) : result.ok ? (
-                <span className="italic text-slate-500">(Program finished with no printed output)</span>
-              ) : null}
-
-              {result.error && (
-                <div className="mt-1.5 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-950/50 px-2.5 py-1.5 text-rose-300">
-                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
-                  <span>{result.error}</span>
-                </div>
-              )}
-            </div>
-          </motion.div>
+          <span className={result.ok ? "text-emerald-400" : "text-rose-400"}>
+            {result.ok ? "Finished" : "Error"}
+          </span>
         )}
-      </AnimatePresence>
+      </div>
+      <div aria-live="polite">
+        <AnimatePresence initial={false}>
+          {result && (
+            <motion.div
+              key="output"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="border-t bg-slate-950 text-slate-100"
+            >
+              <div
+                className={cn(
+                  "overflow-auto px-4 py-2.5 font-mono text-[13px] sm:text-[13.5px] leading-5",
+                  outputMaxHeightClass
+                )}
+              >
+                {result.output ? (
+                  <pre className="whitespace-pre-wrap text-emerald-300">{result.output}</pre>
+                ) : result.ok ? (
+                  <span className="italic text-slate-500">(Program finished with no printed output)</span>
+                ) : null}
+
+                {result.error && (
+                  <div className="mt-1.5 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-950/50 px-2.5 py-1.5 text-rose-300">
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
+                    <span>{result.error}</span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </Card>
   );
 }
